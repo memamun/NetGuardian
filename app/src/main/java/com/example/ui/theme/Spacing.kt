@@ -10,4 +10,7 @@ object AppSpacing {
     val content = 16.dp
     val section = 24.dp
     val spacious = 32.dp
+    /** Page gutter: generous negative space, one focal element per screen. */
+    val page = 20.dp
+    val hero = 24.dp
 }

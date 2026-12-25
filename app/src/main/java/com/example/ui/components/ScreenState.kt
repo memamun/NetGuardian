@@ -23,13 +23,13 @@ fun ScreenState(
     action: @Composable (() -> Unit)? = null
 ) {
     Column(
-        modifier = modifier.padding(AppSpacing.section).semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.padding(horizontal = AppSpacing.spacious, vertical = AppSpacing.section).semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.medium, Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.content, Alignment.CenterVertically)
     ) {
         if (loading) CircularProgressIndicator()
-        else if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium,
+        else if (icon != null) Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), modifier = Modifier.size(72.dp)) { Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(32.dp)) } }
+        Text(title, style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Text(description, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)

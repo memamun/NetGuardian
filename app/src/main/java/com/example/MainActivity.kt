@@ -264,10 +264,10 @@ class MainActivity : ComponentActivity() {
                         NavHost(
                             navController = navController,
                             startDestination = Screen.Dashboard.route,
-                            enterTransition = { fadeIn(tween(150)) },
-                            exitTransition = { fadeOut(tween(150)) },
-                            popEnterTransition = { fadeIn(tween(150)) },
-                            popExitTransition = { fadeOut(tween(150)) },
+                            enterTransition = { fadeIn(tween(120)) },
+                            exitTransition = { fadeOut(tween(120)) },
+                            popEnterTransition = { fadeIn(tween(120)) },
+                            popExitTransition = { fadeOut(tween(120)) },
                             modifier = Modifier.fillMaxSize()
                         ) {
                             composable(Screen.Dashboard.route) {
