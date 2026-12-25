@@ -125,7 +125,7 @@ fun PrivacyScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("privacy_screen"),
-        contentPadding = PaddingValues(AppSpacing.content),
+        contentPadding = PaddingValues(horizontal = AppSpacing.page, vertical = AppSpacing.section),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.content)
     ) {
         // Master DNS Toggle Card
