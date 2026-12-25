@@ -21,11 +21,14 @@ android {
 
   signingConfigs {
     create("release") {
+      // No fallback credentials: release signing secrets must come from the
+      // environment (CI secrets or the maintainer's shell). A release build
+      // without them fails below instead of signing with a known password.
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/release.keystore"
       storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD") ?: "netguardian123"
-      keyAlias = System.getenv("KEY_ALIAS") ?: "netguardian"
-      keyPassword = System.getenv("KEY_PASSWORD") ?: "netguardian123"
+      storePassword = System.getenv("STORE_PASSWORD")
+      keyAlias = System.getenv("KEY_ALIAS")
+      keyPassword = System.getenv("KEY_PASSWORD")
       enableV1Signing = true
       enableV2Signing = true
     }
@@ -61,14 +64,25 @@ android {
   }
 }
 
+// Fail release builds early when signing secrets are missing, so a release
+// can never be signed with a publicly known fallback key.
+gradle.taskGraph.whenReady {
+  val releaseRequested = allTasks.any {
+    it.name.contains("Release") && (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package"))
+  }
+  if (releaseRequested) {
+    val missing = listOf("STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+      .filter { System.getenv(it).isNullOrBlank() }
+    check(missing.isEmpty()) {
+      "Release signing secrets missing: ${missing.joinToString()}. " +
+        "Set them in the environment; there is no fallback password."
+    }
+  }
+}
+
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
-  // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
-  // implementation(libs.androidx.camera.camera2)
-  // implementation(libs.androidx.camera.core)
-  // implementation(libs.androidx.camera.lifecycle)
-  // implementation(libs.androidx.camera.view)
   implementation(libs.androidx.compose.material.icons.core)
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
@@ -83,17 +97,8 @@ dependencies {
   implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
-  // implementation(libs.coil.compose)
-  // Uncomment to use Firestore:
-
-  // Uncomment ALL FOUR of the following dependencies together to use Firebase Auth and Google
-  // Sign-In via Credential Manager:
-  // implementation(libs.androidx.credentials)
-  // implementation(libs.androidx.credentials.play.services)
-  // implementation(libs.googleid)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
-  // implementation(libs.play.services.location)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

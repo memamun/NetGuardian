@@ -1,137 +1,111 @@
-# 🛡️ NetGuardian
+# NetGuardian
 
-<div align="center">
+[![Release](https://img.shields.io/github/v/release/memamun/NetGuardian)](https://github.com/memamun/NetGuardian/releases)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![API](https://img.shields.io/badge/API-24%2B%20(Android%207.0%2B)-brightgreen)](https://android-arsenal.com/api?level=24)
 
-![NetGuardian Shield](https://img.shields.io/badge/NetGuardian-Android_Firewall-00E5FF?style=for-the-badge&logo=android&logoColor=black)
-[![Release](https://img.shields.io/github/v/release/memamun/NetGuardian?style=for-the-badge&color=00E5FF)](https://github.com/memamun/NetGuardian/releases)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge)](LICENSE)
-[![API](https://img.shields.io/badge/API-26%2B%20(Android%208.0%2B)-brightgreen?style=for-the-badge)](https://android-arsenal.com/api?level=26)
-[![Platform](https://img.shields.io/badge/Platform-Android-green.svg?style=for-the-badge)](https://developer.android.com)
+**A no-root, per-app Android firewall built on the local `VpnService` interface.**
 
-**Privacy-First, Zero-Root Local Android Firewall & Real-Time Network Telemetry**
+[Website & documentation](https://memamun.github.io/NetGuardian/) ·
+[Download latest APK](https://github.com/memamun/NetGuardian/releases/latest) ·
+[Privacy policy](https://memamun.github.io/NetGuardian/privacy.html)
 
-[🌐 Official Website & Documentation](https://memamun.github.io/NetGuardian/) • [📥 Download Latest APK](https://github.com/memamun/NetGuardian/releases/latest) • [🔒 Privacy Policy](https://memamun.github.io/NetGuardian/privacy.html)
+## What it does
 
-</div>
+NetGuardian lets you block individual apps from using Wi-Fi, mobile data, or
+both, without root. It works as a **selective sinkhole**: only the apps you
+block are routed into the local VPN tunnel, where their traffic is dropped and
+logged. Apps you allow keep using the network directly and are not inspected.
 
----
+Everything runs on-device. There is no remote relay server, no analytics SDK,
+and no third-party tracker in the app.
 
-## 🌟 Overview
+### Features
 
-**NetGuardian** is a standalone, open-source Android network security application that puts you in complete control of your device's network traffic. Without requiring root permissions, NetGuardian utilizes Android's local `VpnService` interface to create an on-device virtual network adapter, inspecting, filtering, and logging every outbound socket and DNS request in real time.
+- **Per-app rules** — independently allow or block Wi-Fi and mobile data for
+  each installed app.
+- **DNS filtering for tunnelled traffic** — configurable upstream DNS
+  (Cloudflare `1.1.1.1`, Quad9 `9.9.9.9`, AdGuard `94.140.14.14`, or a custom
+  server) with a built-in domain blocklist for known tracker/telemetry hosts.
+- **Connection log** — blocked attempts and DNS queries are recorded locally
+  in a Room database so you can see what was stopped.
+- **Quick Settings tiles** — toggle the firewall, block-all, Wi-Fi-only, and
+  mobile-data modes from the Android quick settings tray.
+- **Material 3 UI** — Jetpack Compose, dynamic color, dark mode.
+- **Boot restart** — optionally re-activate protection after a reboot.
 
-All packet filtering and DNS resolutions occur **100% locally on your device**. No telemetry, no remote relay servers, and zero third-party trackers.
+## Screenshots
 
----
+UI component screenshots from the project's screenshot test suite (not device
+captures):
 
-## ✨ Key Features
+| Firewall status | Blocked app controls |
+| :---: | :---: |
+| ![Firewall active status card](app/src/test/screenshots/hero_status_dark.png) | ![Blocked app quick controls](app/src/test/screenshots/app_item_blocked.png) |
 
-- **🛡️ 100% Local, Zero-Root Firewall**: Intercepts IP, TCP, and UDP packets strictly within the local Linux kernel interface on the device.
-- **📶 Granular Per-App Controls**: Independently allow or block network access for Wi-Fi and Cellular data per installed application.
-- **⚡ DNS Interceptor & Threat Shield**:
-  - Configure custom upstream DNS servers (Cloudflare `1.1.1.1`, Quad9 `9.9.9.9`, AdGuard `94.140.14.14`, or custom DNS-over-HTTPS / UDP).
-  - Built-in local domain blocking against trackers, telemetry, and phishing.
-- **📊 Real-Time Network Telemetry**: Live inspection of remote hostnames, IP addresses, socket ports, protocol types, and byte counters.
-- **🎨 Material 3 Expressive UI**:
-  - Fully adaptive layout built with Jetpack Compose.
-  - Dynamic Color theming, edge-to-edge system bars, and true OLED dark mode.
-- **🔒 Quick Settings Tiles**: Instant status toggle tiles (`Firewall`, `Block All`, `Wi-Fi Only`, `Mobile Data`) right in your Android quick settings tray.
-- **🚀 Hardened & Battery-Efficient**:
-  - Minified with R8 ProGuard rules.
-  - Zero persistent wake locks; background services respect Android 14+ foreground service standards.
-  - Defensive database migration fallback to eliminate upgrade crashes.
+## Known limitations (honest list)
 
----
+This is a young project. Current limits, tracked in
+[`docs/PRODUCTION_READINESS_AUDIT.md`](docs/PRODUCTION_READINESS_AUDIT.md):
 
-## 🏗️ Architecture
+- **Allowed apps are not filtered.** Only blocked apps enter the tunnel, so
+  their DNS and traffic are not inspected or logged. This is by design
+  (battery-friendly selective sinkhole), but it is not device-wide filtering.
+- **Newly installed apps are not auto-blocked or prompted yet** — you add
+  rules manually.
+- **Background-only blocking is not finished** — rules currently apply
+  regardless of foreground/background state.
+- **Stats are approximate** — counters come from tunnel packet labels, not
+  exact per-app traffic accounting.
+- Not yet verified: LAN bypass behaviour (API 33+), IPv6 handling, and
+  always-on VPN mode.
 
-```mermaid
-graph TD
-    A[Installed Android Apps] -->|Outbound Network Sockets| B[Local TUN Interface: VpnService]
-    B --> C[DnsInterceptor & Packet Parser]
-    C -->|DNS Query| D{Domain Filter Rules}
-    D -->|Blocked Domain| E[Drop / NXDOMAIN Response]
-    D -->|Allowed Domain| F[Forward to Upstream DNS: Cloudflare/Quad9/Custom]
-    C -->|TCP / UDP Traffic| G{Per-App Firewall Policy}
-    G -->|App Blocked on Wi-Fi/Cellular| H[Drop Packet & Log]
-    G -->|App Allowed| I[Direct Local Forwarding to Physical Network]
-    E & H & I --> J[Room Database: Circular Connection Logger]
-    J --> K[Jetpack Compose M3 UI Telemetry]
-```
+## Permissions
 
----
-
-## 📱 Permissions Transparency
-
-| Permission | Technical Justification |
+| Permission | Why |
 | :--- | :--- |
-| `BIND_VPN_SERVICE` | Required by the Android OS to establish a local virtual network interface (`TUN`) for packet interception. |
-| `INTERNET` | Required to route permitted outbound socket connections and perform DNS resolutions to upstream providers. |
-| `ACCESS_NETWORK_STATE` | Detects transitions between Wi-Fi, Cellular, and offline states to apply correct per-network rules. |
-| `FOREGROUND_SERVICE` | Keeps the local firewall service active while protected in the background. |
-| `FOREGROUND_SERVICE_SPECIAL_USE` | Complies with Android 14+ foreground service type declarations for VPN security monitoring. |
-| `POST_NOTIFICATIONS` | Required on Android 13+ to display the ongoing firewall active status and quick action controls. |
-| `RECEIVE_BOOT_COMPLETED` | Automatically re-activates your firewall protection upon device restart (if enabled in settings). |
+| `BIND_VPN_SERVICE` | Establishes the local VPN tunnel used to sinkhole blocked apps. No traffic leaves the device through a remote server. |
+| `INTERNET` | Forwards permitted DNS queries to the upstream resolver you choose. |
+| `ACCESS_NETWORK_STATE` | Detects Wi-Fi vs. mobile data so per-network rules apply correctly. |
+| `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE` | Keeps the firewall service running in the background (Android 14+ type declaration). |
+| `POST_NOTIFICATIONS` | Shows the ongoing "firewall active" notification on Android 13+. |
+| `RECEIVE_BOOT_COMPLETED` | Restarts protection after reboot, if you enable it. |
+| `QUERY_ALL_PACKAGES` | Lists all installed apps so you can set a rule for any of them, including apps without a launcher icon. The list never leaves the device. |
 
-> [!NOTE]
-> NetGuardian does **NOT** request `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, location, contacts, or storage permissions.
+NetGuardian does **not** request location, contacts, storage, or
+battery-optimization-exemption permissions. Backups are disabled
+(`allowBackup=false`) and cleartext traffic is off.
 
----
+## Installation
 
-## 📥 Installation
+Download the signed APK from
+[GitHub Releases](https://github.com/memamun/NetGuardian/releases/latest) and
+install it, or sideload with ADB:
 
-### Method 1: Direct APK Download (Recommended)
-1. Download the latest signed `app-release.apk` from [GitHub Releases](https://github.com/memamun/NetGuardian/releases/latest).
-2. Open the downloaded file on your Android device.
-3. Tap **Install** (if prompted, allow installation from unknown sources for your browser/file manager).
-
-### Method 2: Via ADB Sideload
 ```bash
 adb install -r app-release.apk
 ```
 
----
+Requires Android 7.0 (API 24) or newer.
 
-## 🛠️ Building from Source
+## Building from source
 
-### Prerequisites
-- **Android Studio Ladybug (2024.2.1+)** or command-line SDK tools
-- **JDK 21**
-- **Android SDK Platforms**: Compile SDK `36`, Minimum SDK `26` (Android 8.0 Oreo)
+Prerequisites: JDK 21, Android SDK (compile SDK 36, min SDK 24).
 
-### Build Commands
 ```bash
-# Clone the repository
 git clone https://github.com/memamun/NetGuardian.git
 cd NetGuardian
-
-# Run unit tests
-./gradlew testReleaseUnitTest
-
-# Assemble signed Release APK & App Bundle
-./gradlew assembleRelease bundleRelease
+./gradlew testReleaseUnitTest   # unit tests
+./gradlew assembleDebug         # debug APK
 ```
 
-The output artifacts will be placed in:
-- `app/build/outputs/apk/release/app-release.apk`
-- `app/build/outputs/bundle/release/app-release.aab`
+Release builds are signed with the maintainer's keystore, supplied via
+environment variables (`KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`,
+`KEY_PASSWORD`). There is intentionally **no fallback password**: a release
+build without these variables fails instead of signing with a known key.
 
----
+## License
 
-## 📄 License
+Copyright 2026 Mamun Abdullah and NetGuardian contributors.
 
-```
-Copyright 2026 Mamun Abdullah & NetGuardian Contributors
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
+Licensed under the Apache License, Version 2.0 — see [LICENSE](LICENSE).
