@@ -1086,11 +1086,6 @@ fun AppDetailSheetContent(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = "UID ${app.uid} • v${app.versionName}${if (app.isSystemApp) " • System App" else ""}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
             }
         }
 
@@ -1098,7 +1093,9 @@ fun AppDetailSheetContent(
         val presets = listOf("All Allow", "Block All", "Wi-Fi Only", "Cellular Only")
         val selectedPresetIndex = when {
             rule.isBlocked -> 1
-            !rule.isBlocked && rule.blockWifi && !rule.blockMobile -> 3
+            rule.blockWifi && !rule.blockMobile -> 3
+            rule.blockMobile && !rule.blockWifi -> 2
+            !rule.blockWifi && !rule.blockMobile && !rule.blockBackground -> 0
             else -> -1
         }
 
@@ -1184,6 +1181,8 @@ fun AppDetailSheetContent(
                 DetailSwitchRow(
                     icon = Icons.Default.Sync,
                     title = "Background Network Sync",
+                    subtitle = stringResource(R.string.app_detail_not_active_yet),
+                    enabled = false,
                     checked = !rule.blockBackground && !rule.isBlocked,
                     onCheckedChange = { allow ->
                         onUpdateRule(rule.copy(blockBackground = !allow))
@@ -1195,6 +1194,8 @@ fun AppDetailSheetContent(
                 DetailSwitchRow(
                     icon = Icons.Default.ScreenLockPortrait,
                     title = "Block when Screen is Off",
+                    subtitle = stringResource(R.string.app_detail_not_active_yet),
+                    enabled = false,
                     checked = rule.blockScreenOff,
                     onCheckedChange = { block ->
                         onUpdateRule(rule.copy(blockScreenOff = block))
@@ -1206,6 +1207,8 @@ fun AppDetailSheetContent(
                 DetailSwitchRow(
                     icon = Icons.Default.HourglassEmpty,
                     title = "Block in System Standby (Doze)",
+                    subtitle = stringResource(R.string.app_detail_not_active_yet),
+                    enabled = false,
                     checked = rule.blockDeviceIdle,
                     onCheckedChange = { block ->
                         onUpdateRule(rule.copy(blockDeviceIdle = block))
@@ -1241,6 +1244,12 @@ fun AppDetailSheetContent(
                 )
             }
         }
+
+        Text(
+            text = "UID ${app.uid} • v${app.versionName}${if (app.isSystemApp) " • System App" else ""}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -1531,11 +1540,14 @@ fun DetailSwitchRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    enabled: Boolean = true
 ) {
     Row(
         modifier = modifier.fillMaxWidth().toggleable(
             value = checked,
+            enabled = enabled,
             role = Role.Switch,
             onValueChange = onCheckedChange
         ),
@@ -1550,19 +1562,34 @@ fun DetailSwitchRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = when {
+                    !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    checked -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 modifier = Modifier.size(20.dp)
             )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = if (enabled) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = MaterialTheme.colorScheme.primary,
                 checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,

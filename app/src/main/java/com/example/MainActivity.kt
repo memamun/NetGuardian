@@ -256,7 +256,10 @@ class MainActivity : ComponentActivity() {
                         AppTopBar(
                             title = stringResource(if (currentRoute == Screen.Dashboard.route) R.string.app_name
                                 else items.firstOrNull { it.route == currentRoute }?.titleRes ?: R.string.app_name),
-                            state = snapshot.state
+                            state = snapshot.state,
+                            // Dashboard hero already states protection status;
+                            // don't repeat it in the top pill there.
+                            showStatusPill = currentRoute != Screen.Dashboard.route
                         )
                     }
 

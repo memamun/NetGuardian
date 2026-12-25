@@ -45,7 +45,7 @@ class PrivacyScreenUiTest {
 
         compose.onNodeWithText("Ad Networks").assertIsDisplayed()
         compose.onNodeWithText("Blocks mobile ad networks, banner requests, and video ads").assertIsDisplayed()
-        compose.onNodeWithText("150 patterns").assertIsDisplayed()
+        compose.onNodeWithText("150 known addresses").assertIsDisplayed()
 
         // Clicking the card should toggle it
         compose.onNodeWithText("Ad Networks").performClick()
