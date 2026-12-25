@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ui.theme.AppSpacing
@@ -21,12 +23,12 @@ fun ScreenState(
     action: @Composable (() -> Unit)? = null
 ) {
     Column(
-        modifier = modifier.padding(AppSpacing.section),
+        modifier = modifier.padding(AppSpacing.section).semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.medium, Alignment.CenterVertically)
     ) {
         if (loading) CircularProgressIndicator()
-        else if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        else if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
         Text(title, style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Text(description, style = MaterialTheme.typography.bodyMedium,
