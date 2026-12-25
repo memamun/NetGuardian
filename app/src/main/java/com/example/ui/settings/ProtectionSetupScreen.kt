@@ -116,12 +116,12 @@ fun ProtectionSetupSection(
             .fillMaxWidth()
             .testTag("protection_setup_card"),
         shape = M3ShapesTokens.CornerLargeIncreased,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
     ) {
         Column(
             modifier = Modifier.padding(AppSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -130,7 +130,7 @@ fun ProtectionSetupSection(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(Icons.Default.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Column {
@@ -156,7 +156,7 @@ fun ProtectionSetupSection(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.ui_check), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_check), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -209,7 +209,7 @@ fun ProtectionSetupSection(
                                 showVpnDisclosure = false
                                 onRequestVpn()
                             },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(20.dp)
                         ) {
                             Text("Continue to System Prompt")
                         }
@@ -217,7 +217,7 @@ fun ProtectionSetupSection(
                     dismissButton = {
                         OutlinedButton(
                             onClick = { showVpnDisclosure = false },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(20.dp)
                         ) {
                             Text(stringResource(R.string.ui_cancel))
                         }
@@ -293,7 +293,7 @@ private fun PermissionItemRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(24.dp),
             color = if (isOk) MaterialTheme.colorScheme.primaryContainer else netGuardian.warningContainer,
             modifier = Modifier.size(36.dp)
         ) {
@@ -354,7 +354,7 @@ private fun PermissionItemRow(
                     contentColor = netGuardian.onWarningContainer
                 )
             ) {
-                Text(actionLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(actionLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -30,11 +30,11 @@ import androidx.compose.ui.unit.dp
 object M3CornerRadius {
     val None: Dp = 0.dp
     val ExtraSmall: Dp = 4.dp
-    val Small: Dp = 8.dp
-    val Medium: Dp = 12.dp
-    val Large: Dp = 16.dp
-    val LargeIncreased: Dp = 20.dp
-    val ExtraLarge: Dp = 28.dp
+    val Small: Dp = 12.dp
+    val Medium: Dp = 16.dp
+    val Large: Dp = 20.dp
+    val LargeIncreased: Dp = 24.dp
+    val ExtraLarge: Dp = 32.dp
     val ExtraLargeIncreased: Dp = 32.dp
     val ExtraExtraLarge: Dp = 48.dp
 }

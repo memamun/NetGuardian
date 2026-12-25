@@ -159,7 +159,7 @@ fun ConnectionsScreen(
                                 ) {
                                     Text(
                                         text = "$count",
-                                        fontSize = 10.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
@@ -177,7 +177,7 @@ fun ConnectionsScreen(
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = isSelected,
-                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                             selectedBorderColor = MaterialTheme.colorScheme.primary
                         )
                     )
@@ -348,7 +348,7 @@ fun ConnectionLogItemCard(
             .testTag("connection_log_card_${log.id}"),
         shape = M3ShapesTokens.CornerLargeIncreased,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
@@ -479,7 +479,7 @@ fun ConnectionDetailSheetContent(
         // App & Status Card
         Card(
             shape = M3ShapesTokens.CornerLargeIncreased,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -522,7 +522,7 @@ fun ConnectionDetailSheetContent(
         // Detailed Metadata Card
         Card(
             shape = M3ShapesTokens.CornerLargeIncreased,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -583,7 +583,7 @@ fun ConnectionDetailSheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedButton(
                 onClick = {

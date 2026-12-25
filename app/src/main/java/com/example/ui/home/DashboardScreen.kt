@@ -501,7 +501,7 @@ fun QuickControlsCard(
     ) {
         Column(
             modifier = Modifier.padding(AppSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -572,7 +572,7 @@ fun QuickControlsCard(
                         label = {
                             Text(
                                 text = label,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
@@ -607,7 +607,7 @@ fun QuickControlsCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.ui_block_user_apps),
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -633,7 +633,7 @@ fun QuickControlsCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.ui_allow_all_apps),
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -676,7 +676,7 @@ fun RecentActivityPreviewCard(
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable { onViewAllLogs() }
                     .padding(AppSpacing.tiny)
             )
@@ -688,7 +688,7 @@ fun RecentActivityPreviewCard(
                 .testTag("recent_activity_card"),
             shape = M3ShapesTokens.CornerLargeIncreased,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
@@ -715,7 +715,7 @@ fun RecentActivityPreviewCard(
                         if (index > 0) {
                             HorizontalDivider(
                                 thickness = 0.8.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                             )
                         }
                         Row(
@@ -783,7 +783,7 @@ fun ArchitectureTransparencyCard(modifier: Modifier = Modifier) {
             .testTag("transparency_card"),
         shape = M3ShapesTokens.CornerLargeIncreased,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,

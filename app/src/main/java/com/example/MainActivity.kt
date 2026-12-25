@@ -325,20 +325,20 @@ class MainActivity : ComponentActivity() {
                     if (layoutInfo.isCompact) {
                         Scaffold(
                             modifier = Modifier.fillMaxSize(),
-                            containerColor = MaterialTheme.colorScheme.surface,
+                            containerColor = MaterialTheme.colorScheme.background,
                             topBar = topBarContent,
                             bottomBar = {
                                 Column(
                                     modifier = Modifier
-                                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
 
                                 ) {
                                     HorizontalDivider(
                                         thickness = 1.dp,
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                                     )
                                     NavigationBar(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                                         tonalElevation = 0.dp,
                                         modifier = Modifier.testTag("bottom_nav_bar")
                                     ) {
@@ -392,10 +392,10 @@ class MainActivity : ComponentActivity() {
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(MaterialTheme.colorScheme.background)
                         ) {
                             NavigationRail(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                                 header = {
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -404,7 +404,8 @@ class MainActivity : ComponentActivity() {
                                         Icon(
                                             imageVector = Icons.Default.Shield,
                                             contentDescription = "NetGuardian",
-                                            tint = MaterialTheme.colorScheme.primary
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(28.dp)
                                         )
                                     }
                                 },
@@ -456,7 +457,7 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight(),
-                                containerColor = MaterialTheme.colorScheme.surface,
+                                containerColor = MaterialTheme.colorScheme.background,
                                 topBar = topBarContent
                             ) { innerPadding ->
                                 Box(

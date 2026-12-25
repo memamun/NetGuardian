@@ -141,9 +141,9 @@ fun PrivacyScreen(
                     .semantics { role = Role.Switch },
                 shape = M3ShapesTokens.CornerLargeIncreased,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             ) {
                 Row(
                     modifier = Modifier
@@ -220,7 +220,7 @@ fun PrivacyScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(18.dp),
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium),
                         verticalAlignment = Alignment.Top
                     ) {
@@ -302,8 +302,8 @@ fun PrivacyScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = M3ShapesTokens.CornerLargeIncreased,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             ) {
                 Column(
                     modifier = Modifier.padding(AppSpacing.content),
@@ -404,8 +404,8 @@ fun PrivacyScreen(
                     .fillMaxWidth()
                     .testTag("upstream_dns_card"),
                 shape = M3ShapesTokens.CornerLargeIncreased,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             ) {
                 Column(
                     modifier = Modifier.padding(AppSpacing.content),
@@ -519,7 +519,7 @@ fun PrivacyScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f))
             ) {
                 Row(
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier.padding(18.dp),
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium),
                     verticalAlignment = Alignment.Top
                 ) {
@@ -563,7 +563,7 @@ fun CategoryCard(
             .semantics { role = Role.Switch },
         shape = M3ShapesTokens.CornerLargeIncreased,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
@@ -574,7 +574,7 @@ fun CategoryCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(AppSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -664,8 +664,8 @@ fun CustomDomainItem(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = M3ShapesTokens.CornerMedium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
     ) {
         Row(
             modifier = Modifier
