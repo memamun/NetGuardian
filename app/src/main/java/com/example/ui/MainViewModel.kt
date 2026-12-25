@@ -43,10 +43,14 @@ enum class AppFilter {
     RESTRICTED
 }
 
+/**
+ * Logs filters. There is deliberately no ALLOWED filter: only blocked
+ * connections are logged (allowed apps bypass the tunnel), so an allowed
+ * filter could only ever show an empty or misleading list.
+ */
 enum class LogFilter {
     ALL,
-    BLOCKED,
-    ALLOWED
+    BLOCKED
 }
 
 sealed interface RootNavState {
@@ -192,7 +196,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val matchesFilter = when (filter) {
                 LogFilter.ALL -> true
                 LogFilter.BLOCKED -> log.isBlocked
-                LogFilter.ALLOWED -> !log.isBlocked
             }
             val matchesQuery = query.isBlank() ||
                     log.destinationHost.contains(query, ignoreCase = true) ||

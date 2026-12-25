@@ -11,6 +11,13 @@
     <string name="logs_no_matches">No matching connections. Try another search or filter.</string>
     <string name="logs_empty_active">No connections recorded yet. New connection events will appear here.</string>
     <string name="logs_empty_paused">No connections recorded. Start protection from Dashboard to see activity here.</string>
+    <plurals name="logs_blocked_shown">
+        <item quantity="one">%d blocked connection shown</item>
+        <item quantity="other">%d blocked connections shown</item>
+    </plurals>
+    <string name="logs_summary_none_blocked">No blocked connections shown</string>
+    <string name="logs_summary_protection_off">protection off</string>
+    <string name="logs_summary_last_blocked">last blocked %1$s</string>
     <string name="domain_label">Domain to block</string>
     <string name="add_domain">Add domain rule</string>
     <string name="import_rules_label">Rules JSON</string>

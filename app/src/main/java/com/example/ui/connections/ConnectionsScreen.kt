@@ -61,8 +61,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -98,9 +100,32 @@ fun ConnectionsScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val blockedCount = remember(allLogs) { allLogs.count { it.isBlocked } }
-    val blockRate = remember(allLogs, blockedCount) {
-        if (allLogs.isEmpty()) 0 else ((blockedCount.toFloat() / allLogs.size) * 100).toInt()
+    // Only blocked connections are logged (allowed apps bypass the tunnel),
+    // so there is no honest "block rate" or allowed count to show. The
+    // summary below reports what is actually on screen instead.
+    val groupedLogs = remember(logs) { groupConnectionLogs(logs) }
+    val blockedShown = remember(logs) { logs.count { it.isBlocked } }
+    val lastBlockedTimestamp = remember(logs) {
+        logs.filter { it.isBlocked }.maxOfOrNull { it.timestamp }
     }
+    val summaryTimeFormat = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
+    val shownText = if (blockedShown > 0) {
+        pluralStringResource(R.plurals.logs_blocked_shown, blockedShown, blockedShown)
+    } else {
+        stringResource(R.string.logs_summary_none_blocked)
+    }
+    val protectionOffText = stringResource(R.string.logs_summary_protection_off)
+    val lastBlockedText = lastBlockedTimestamp?.let { timestamp ->
+        stringResource(
+            R.string.logs_summary_last_blocked,
+            summaryTimeFormat.format(Date(timestamp))
+        )
+    }
+    val summaryText = listOfNotNull(
+        shownText,
+        protectionOffText.takeIf { !firewallActive },
+        lastBlockedText
+    ).joinToString(" · ")
 
     Column(
         modifier = modifier
@@ -133,7 +158,6 @@ fun ConnectionsScreen(
                     val (label, count) = when (filter) {
                         LogFilter.ALL -> "All" to allLogs.size
                         LogFilter.BLOCKED -> "Blocked" to blockedCount
-                        LogFilter.ALLOWED -> "Allowed" to (allLogs.size - blockedCount)
                     }
                     val isSelected = currentFilter == filter
 
@@ -222,29 +246,27 @@ fun ConnectionsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .testTag("logs_summary"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape)
-                    )
-                    Text(
-                        text = stringResource(if (firewallActive) R.string.inspection_active else R.string.inspection_paused),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .background(
+                            if (firewallActive) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            CircleShape
+                        )
+                )
                 Text(
-                    text = "Block Rate: $blockRate%",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = if (blockRate > 0) netGuardian.blocked else MaterialTheme.colorScheme.primary
+                    text = summaryText,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -275,12 +297,15 @@ fun ConnectionsScreen(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp, top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
             ) {
-                items(logs, key = { it.id }, contentType = { "log_item" }) { log ->
+                items(groupedLogs, key = { it.key }, contentType = { "log_item" }) { group ->
                     ConnectionLogItemCard(
-                        log = log,
+                        log = group.representative,
+                        repeatCount = group.count,
+                        firstTimestamp = group.firstTimestamp,
+                        lastTimestamp = group.lastTimestamp,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            selectedLogForDetail = log
+                            selectedLogForDetail = group.representative
                         }
                     )
                 }
@@ -332,14 +357,37 @@ fun ConnectionsScreen(
     }
 }
 
+/**
+ * Placeholder identities the engine writes when it cannot attribute a dropped
+ * connection to an app yet. They carry no information, so the UI never shows
+ * them as if they were a real app name.
+ */
+private val PLACEHOLDER_APP_NAMES = setOf("Blocked Traffic", "Restricted App")
+
+private fun ConnectionLogEntity.realAppNameOrNull(): String? =
+    appName.trim().takeIf { it.isNotEmpty() && it !in PLACEHOLDER_APP_NAMES }
+
+private fun ConnectionLogEntity.realPackageNameOrNull(): String? =
+    packageName.trim().takeIf { it.isNotEmpty() && it !in PLACEHOLDER_APP_NAMES }
+
 @Composable
 fun ConnectionLogItemCard(
     log: ConnectionLogEntity,
     modifier: Modifier = Modifier,
+    repeatCount: Int = 1,
+    firstTimestamp: Long = log.timestamp,
+    lastTimestamp: Long = log.timestamp,
     onClick: () -> Unit = {}
 ) {
     val timeFormat = remember { SimpleDateFormat("hh:mm:ss a", Locale.getDefault()) }
+    val rangeStartFormat = remember { SimpleDateFormat("hh:mm:ss", Locale.getDefault()) }
     val netGuardian = MaterialTheme.netGuardian
+    val realAppName = log.realAppNameOrNull()
+    val timeText = if (repeatCount > 1 && firstTimestamp < lastTimestamp) {
+        "${rangeStartFormat.format(Date(firstTimestamp))} – ${timeFormat.format(Date(lastTimestamp))}"
+    } else {
+        timeFormat.format(Date(lastTimestamp))
+    }
 
     Card(
         onClick = onClick,
@@ -361,16 +409,42 @@ fun ConnectionLogItemCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            // Host first: it is the only real identity a log row has today.
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = log.appName,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
+                    text = log.destinationHost,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+                if (repeatCount > 1) {
+                    Surface(
+                        shape = M3ShapesTokens.CornerSmall,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Text(
+                            text = "×$repeatCount",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                .testTag("connection_log_repeat_count")
+                        )
+                    }
+                }
                 Surface(
                     shape = M3ShapesTokens.CornerSmall,
                     color = if (log.isBlocked) netGuardian.blockedContainer else netGuardian.allowedContainer,
@@ -388,19 +462,19 @@ fun ConnectionLogItemCard(
                 }
             }
 
-            // Destination and Protocol
+            // Reason as subtitle, protocol/port alongside.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = log.destinationHost,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.Monospace
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
+                    text = log.blockReason,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (log.isBlocked) netGuardian.blocked else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 Surface(
                     shape = M3ShapesTokens.CornerExtraSmall,
@@ -415,21 +489,25 @@ fun ConnectionLogItemCard(
                 }
             }
 
-            // Reason and Timestamp
+            // Real app name only when the log actually has one; time or the
+            // grouped range on the right.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = log.blockReason,
+                    text = realAppName.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (log.isBlocked) netGuardian.blocked else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = timeFormat.format(Date(log.timestamp)),
+                    text = timeText,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -490,16 +568,36 @@ fun ConnectionDetailSheetContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
+                    // Host first, same as the list row; app identity only
+                    // when the log really has one (not an engine placeholder).
                     Text(
-                        text = log.appName,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = log.destinationHost,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Text(
-                        text = log.packageName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    log.realAppNameOrNull()?.let { appName ->
+                        Text(
+                            text = appName,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    log.realPackageNameOrNull()?.let { packageName ->
+                        Text(
+                            text = packageName,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 Surface(
                     shape = M3ShapesTokens.CornerSmall,
@@ -585,17 +683,21 @@ fun ConnectionDetailSheetContent(
                 .padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedButton(
-                onClick = {
-                    clipboardManager.setText(AnnotatedString(log.packageName))
-                    Toast.makeText(context, context.getString(R.string.package_copied), Toast.LENGTH_SHORT).show()
-                },
-                shape = M3ShapesTokens.CornerMedium,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.copy_package), fontSize = 12.sp)
+            // No copy-package action for placeholder identities: there is
+            // no real package name to copy.
+            log.realPackageNameOrNull()?.let { packageName ->
+                OutlinedButton(
+                    onClick = {
+                        clipboardManager.setText(AnnotatedString(packageName))
+                        Toast.makeText(context, context.getString(R.string.package_copied), Toast.LENGTH_SHORT).show()
+                    },
+                    shape = M3ShapesTokens.CornerMedium,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.copy_package), fontSize = 12.sp)
+                }
             }
 
             if (!log.isBlocked && log.destinationHost.isNotBlank()) {
