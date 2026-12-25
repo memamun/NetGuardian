@@ -224,7 +224,7 @@
     <string name="dns_status_paused">Paused — protection will resume automatically</string>
     <string name="dns_status_error">Error — protection is not running</string>
     <string name="dns_status_starting">Starting…</string>
-    <string name="dns_engine_notice">DNS filtering currently applies to blocked apps only. Allowed apps bypass the VPN and their DNS is not inspected. A future engine update will extend filtering to all apps.</string>
+    <string name="dns_engine_notice">DNS filtering applies to blocked apps only. Allowed apps bypass the VPN, so their DNS is not inspected.</string>
     <string name="dns_resolver_notice">Resolver preferences are saved. Blocked apps receive local sinkhole answers; allowed apps use their own network DNS.</string>
 
     <!-- Connection Inspection -->
@@ -240,4 +240,18 @@
     <string name="event_timestamp">Timestamp</string>
     <string name="filter_decision">Decision</string>
     <string name="dns_status_limited">Limited: allowed apps bypass DNS filtering</string>
+
+    <!-- UI clarity pass: Dashboard / Privacy / app detail sheet -->
+    <string name="dashboard_stats_earlier_today">Stats below are from earlier today. Nothing is being blocked right now.</string>
+    <string name="network_profile_title">Network profile</string>
+    <string name="network_profile_subtitle">Choose which networks your apps may use.</string>
+    <string name="bulk_actions">Bulk actions</string>
+    <string name="bulk_block_user_apps_title">Block all user apps?</string>
+    <string name="bulk_block_user_apps_body">Every app you installed will be blocked from the internet. System apps are not changed. You can undo this with Allow All Apps.</string>
+    <string name="bulk_block_user_apps_confirm">Block user apps</string>
+    <string name="bulk_allow_all_apps_title">Allow all apps?</string>
+    <string name="bulk_allow_all_apps_body">Every app will be allowed on Wi-Fi and mobile data again. You can block individual apps again from the Apps tab.</string>
+    <string name="bulk_allow_all_apps_confirm">Allow all apps</string>
+    <string name="privacy_patterns_explainer">Each known address is a server linked to ads, tracking, or malware. These lists are built into the app and work offline.</string>
+    <string name="app_detail_not_active_yet">Coming soon — not active yet</string>
 </resources>

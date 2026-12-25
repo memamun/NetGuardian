@@ -34,6 +34,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
@@ -43,6 +45,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -61,6 +64,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.Composable
@@ -70,6 +74,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -173,13 +178,30 @@ fun DashboardScreen(
             )
         }
 
+        // When protection is off the tiles mix earlier-today history with
+        // current rules; say so plainly instead of implying live blocking.
+        if (!isFirewallActive) {
+            item {
+                Text(
+                    text = stringResource(R.string.dashboard_stats_earlier_today),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                        .testTag("dashboard_stats_off_note")
+                )
+            }
+        }
+
         // 2. Stat Tiles Grid
         item {
             StatTilesSection(
                 blockedApps = blockedAppsCount,
                 allowedApps = allowedAppsCount,
                 todayBlocks = todayBlockedCount,
-                networkType = networkType
+                networkType = networkType,
+                protectionActive = isFirewallActive
             )
         }
 
@@ -345,11 +367,15 @@ fun StatTilesSection(
     allowedApps: Int,
     todayBlocks: Int,
     networkType: NetworkType,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    protectionActive: Boolean = true
 ) {
     val netGuardian = MaterialTheme.netGuardian
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+    // Dimmed while protection is off: these numbers are not live blocking.
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier.fillMaxWidth().alpha(if (protectionActive) 1f else 0.55f)
+    ) {
         // My design decision (not in M3): use fewer statistic columns for enlarged text.
         val columns = when {
             fontScale > 1.3f || maxWidth < 320.dp -> 1
@@ -363,7 +389,7 @@ fun StatTilesSection(
             verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
         ) {
             StatCard(
-                title = "Blocked Today",
+                title = "Blocked today",
                 value = todayBlocks.toString(),
                 subtitle = "Connections stopped",
                 valueColor = netGuardian.blocked,
@@ -373,9 +399,9 @@ fun StatTilesSection(
                 tag = "stat_today_blocks"
             )
             StatCard(
-                title = "Allowed Apps",
+                title = "Apps allowed",
                 value = allowedApps.toString(),
-                subtitle = "Not fully blocked",
+                subtitle = "of ${blockedApps + allowedApps} total",
                 valueColor = MaterialTheme.colorScheme.primary,
                 icon = Icons.Default.CheckCircle,
                 iconTint = MaterialTheme.colorScheme.primary,
@@ -383,9 +409,9 @@ fun StatTilesSection(
                 tag = "stat_allowed_apps"
             )
             StatCard(
-                title = "Blocked Apps",
+                title = "Apps blocked",
                 value = blockedApps.toString(),
-                subtitle = "Traffic restricted",
+                subtitle = if (blockedApps == 0) "No apps restricted" else "of ${blockedApps + allowedApps} total",
                 valueColor = netGuardian.blocked,
                 icon = Icons.Default.Block,
                 iconTint = netGuardian.blocked,
@@ -393,14 +419,14 @@ fun StatTilesSection(
                 tag = "stat_blocked_apps"
             )
             StatCard(
-                title = "Active Network",
+                title = "Active network",
                 value = when (networkType) {
                     NetworkType.WIFI -> "Wi-Fi"
                     NetworkType.MOBILE -> "Cellular"
                     NetworkType.ETHERNET -> "Ethernet"
                     NetworkType.NONE -> "Offline"
                 },
-                subtitle = "Local interface",
+                subtitle = "Current connection",
                 valueColor = MaterialTheme.colorScheme.onSurface,
                 icon = when (networkType) {
                     NetworkType.WIFI -> Icons.Default.Wifi
@@ -490,6 +516,8 @@ fun QuickControlsCard(
     modifier: Modifier = Modifier
 ) {
     val netGuardian = MaterialTheme.netGuardian
+    var bulkActionsExpanded by remember { mutableStateOf(false) }
+    var pendingBulkAction by remember { mutableStateOf<String?>(null) }
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -503,52 +531,18 @@ fun QuickControlsCard(
             modifier = Modifier.padding(AppSpacing.content),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                    Text(
-                        text = stringResource(R.string.ui_quick_controls),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.ui_instant_profiles_hardware_locks),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-
-                Surface(
-                    shape = M3ShapesTokens.CornerSmall,
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_quick_tiles),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.4.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        maxLines = 1,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.tiny)) {
+                Text(
+                    text = stringResource(R.string.network_profile_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.network_profile_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-
-            // Network profile modes (master toggle lives in the hero card only)
-            // 2. M3 Expressive Connected Button Group for Network Profiles
-            Text(
-                text = stringResource(R.string.ui_network_profile_modes),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
 
             val modes = listOf(
                 QuickMode.NORMAL to "Normal",
@@ -581,7 +575,31 @@ fun QuickControlsCard(
                 }
             }
 
-            // 3. One-Tap Batch Action Tonal Buttons
+            // Bulk actions stay collapsed: a red one-tap button beside the
+            // main controls invites accidents. Each action confirms first.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(M3ShapesTokens.CornerSmall)
+                    .clickable { bulkActionsExpanded = !bulkActionsExpanded }
+                    .testTag("bulk_actions_toggle"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.bulk_actions),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Icon(
+                    imageVector = if (bulkActionsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            AnimatedVisibility(visible = bulkActionsExpanded) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.small)
@@ -589,8 +607,7 @@ fun QuickControlsCard(
                 FilledTonalButton(
                     onClick = {
                         controlHaptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onSelectMode(QuickMode.BLOCK_NON_SYSTEM)
-                        onBlockAllNonSystem()
+                        pendingBulkAction = "block_user_apps"
                     },
                     modifier = Modifier.weight(1f),
                     shape = M3ShapesTokens.CornerFull,
@@ -615,8 +632,7 @@ fun QuickControlsCard(
                 FilledTonalButton(
                     onClick = {
                         controlHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelectMode(QuickMode.NORMAL)
-                        onAllowAll()
+                        pendingBulkAction = "allow_all_apps"
                     },
                     modifier = Modifier.weight(1f),
                     shape = M3ShapesTokens.CornerFull,
@@ -638,8 +654,50 @@ fun QuickControlsCard(
                     )
                 }
             }
+            }
 
         }
+    }
+
+    pendingBulkAction?.let { action ->
+        val isBlock = action == "block_user_apps"
+        AlertDialog(
+            onDismissRequest = { pendingBulkAction = null },
+            title = {
+                Text(stringResource(
+                    if (isBlock) R.string.bulk_block_user_apps_title
+                    else R.string.bulk_allow_all_apps_title
+                ))
+            },
+            text = {
+                Text(stringResource(
+                    if (isBlock) R.string.bulk_block_user_apps_body
+                    else R.string.bulk_allow_all_apps_body
+                ))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingBulkAction = null
+                    if (isBlock) {
+                        onSelectMode(QuickMode.BLOCK_NON_SYSTEM)
+                        onBlockAllNonSystem()
+                    } else {
+                        onSelectMode(QuickMode.NORMAL)
+                        onAllowAll()
+                    }
+                }) {
+                    Text(stringResource(
+                        if (isBlock) R.string.bulk_block_user_apps_confirm
+                        else R.string.bulk_allow_all_apps_confirm
+                    ))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingBulkAction = null }) {
+                    Text(stringResource(R.string.ui_cancel))
+                }
+            }
+        )
     }
 }
 

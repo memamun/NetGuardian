@@ -34,7 +34,7 @@ import com.example.ui.theme.netGuardian
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppTopBar(title: String, state: FirewallState, modifier: Modifier = Modifier) {
+fun AppTopBar(title: String, state: FirewallState, modifier: Modifier = Modifier, showStatusPill: Boolean = true) {
     val status = stringResource(when (state) {
         FirewallState.RUNNING -> R.string.protection_running
         FirewallState.STARTING -> R.string.protection_starting
@@ -55,6 +55,7 @@ fun AppTopBar(title: String, state: FirewallState, modifier: Modifier = Modifier
         title = {
             Column {
                 Text(title, style = MaterialTheme.typography.headlineSmall)
+                if (showStatusPill) {
                 Spacer(Modifier.size(4.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -72,6 +73,7 @@ fun AppTopBar(title: String, state: FirewallState, modifier: Modifier = Modifier
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(status, style = MaterialTheme.typography.labelMedium, color = pillText)
+                }
                 }
             }
         },

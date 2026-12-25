@@ -91,6 +91,7 @@ fun PrivacyScreen(
     val prefs by viewModel.userPreferences.collectAsStateWithLifecycle()
     val snapshot by viewModel.firewallSnapshot.collectAsStateWithLifecycle()
     val dnsLabel = stringResource(R.string.ui_dns_filtering)
+    val netGuardian = MaterialTheme.netGuardian
     val haptic = LocalHapticFeedback.current
 
     var newDomainText by rememberSaveable { mutableStateOf("") }
@@ -186,7 +187,8 @@ fun PrivacyScreen(
                                 color = when {
                                     isDnsEffective -> MaterialTheme.colorScheme.primary
                                     prefs.dnsFilteringEnabled && snapshot.state == FirewallState.STARTING -> MaterialTheme.colorScheme.tertiary
-                                    prefs.dnsFilteringEnabled && (snapshot.state == FirewallState.ERROR || snapshot.state == FirewallState.STOPPED || snapshot.state == FirewallState.VPN_PERMISSION_REQUIRED) -> MaterialTheme.colorScheme.error
+                                    prefs.dnsFilteringEnabled && snapshot.state == FirewallState.ERROR -> MaterialTheme.colorScheme.error
+                                    prefs.dnsFilteringEnabled && (snapshot.state == FirewallState.STOPPED || snapshot.state == FirewallState.VPN_PERMISSION_REQUIRED) -> netGuardian.warning
                                     prefs.dnsFilteringEnabled && snapshot.state == FirewallState.PAUSED -> MaterialTheme.colorScheme.tertiary
                                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                                 },
@@ -243,14 +245,21 @@ fun PrivacyScreen(
 
         // Protection Categories Section
         item {
-            Text(
-                text = stringResource(R.string.ui_built_in_protection_rules),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.tiny)) {
+                Text(
+                    text = stringResource(R.string.ui_built_in_protection_rules),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = stringResource(R.string.privacy_patterns_explainer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         item {
@@ -616,7 +625,7 @@ fun CategoryCard(
                             color = if (enabled && domainCount > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainerLow
                         ) {
                             Text(
-                                text = if (domainCount > 0) "$domainCount patterns" else "Active (built-in)",
+                                text = if (domainCount > 0) "$domainCount known addresses" else "Active (built-in)",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.SemiBold,
                                 ),
