@@ -75,9 +75,6 @@ interface FirewallDao {
     @Query("SELECT COUNT(*) FROM connection_logs WHERE isBlocked = 0 AND timestamp >= :startOfDay")
     fun getTodayAllowedCount(startOfDay: Long): Flow<Int>
 
-    @Query("SELECT packageName, appName, COUNT(*) as blockedCount FROM connection_logs WHERE isBlocked = 1 GROUP BY packageName, appName ORDER BY blockedCount DESC LIMIT :limit")
-    fun getTopBlockedApps(limit: Int = 5): Flow<List<AppBlockedStat>>
-
     @Query("SELECT SUM(bytesTransferred) FROM connection_logs WHERE isBlocked = 1")
     fun getTotalBytesBlocked(): Flow<Long?>
 

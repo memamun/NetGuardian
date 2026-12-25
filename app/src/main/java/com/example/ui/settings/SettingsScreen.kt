@@ -10,7 +10,6 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,8 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Download
@@ -65,8 +62,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.Surface
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -78,6 +73,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.MainViewModel
+import com.example.ui.components.IconDisc
+import com.example.ui.components.SectionHeader
 import com.example.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -92,7 +89,6 @@ fun SettingsScreen(
     val clipboardManager = LocalClipboardManager.current
     val haptic = LocalHapticFeedback.current
     val prefs by viewModel.userPreferences.collectAsStateWithLifecycle()
-    val topBlockedApps by viewModel.topBlockedApps.collectAsStateWithLifecycle()
     val netGuardian = MaterialTheme.netGuardian
 
     var showExportDialog by remember { mutableStateOf(false) }
@@ -101,7 +97,7 @@ fun SettingsScreen(
     var importInputText by rememberSaveable { mutableStateOf("") }
     var importFailed by rememberSaveable { mutableStateOf(false) }
     var importInProgress by remember { mutableStateOf(false) }
-    var showBackgroundGuide by rememberSaveable { mutableStateOf(false) }
+    var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -111,7 +107,11 @@ fun SettingsScreen(
         contentPadding = PaddingValues(horizontal = AppSpacing.page, vertical = AppSpacing.section),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.content)
     ) {
-        // 0. Permanent Protection Setup & Permissions Center
+        // 1. Protection setup
+        item {
+            SectionHeader(text = stringResource(R.string.ui_protection_setup))
+        }
+
         item {
             ProtectionSetupSection(
                 viewModel = viewModel,
@@ -119,21 +119,9 @@ fun SettingsScreen(
             )
         }
 
-        // Quick Settings Tiles Section
+        // 2. Firewall settings
         item {
-            QuickSettingsTilesSection()
-        }
-
-        // 1. General Firewall Automation
-        item {
-            Text(
-                text = stringResource(R.string.ui_firewall_configuration),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SectionHeader(text = stringResource(R.string.ui_firewall_settings))
         }
 
         item {
@@ -148,24 +136,24 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     SettingToggleRow(
-                        title = "Start on Boot",
-                        subtitle = "Automatically activate firewall when Android boots up",
+                        title = "Start on boot",
+                        subtitle = "Turn protection on when your phone restarts",
                         icon = Icons.Default.PowerSettingsNew,
                         checked = prefs.startOnBoot,
                         onCheckedChange = { viewModel.setStartOnBoot(it) }
                     )
 
                     SettingToggleRow(
-                        title = "Persistent Notification",
-                        subtitle = "Keep status indicator in the notification shade",
+                        title = "Status notification",
+                        subtitle = "Keep a protection status in your notifications",
                         icon = Icons.Default.Notifications,
                         checked = prefs.persistentNotification,
                         onCheckedChange = { viewModel.setPersistentNotification(it) }
                     )
 
                     SettingToggleRow(
-                        title = "Block New Apps by Default",
-                        subtitle = "Automatically block internet access for newly installed applications",
+                        title = "Block new apps by default",
+                        subtitle = "Newly installed apps start with no internet access",
                         icon = Icons.Default.Security,
                         checked = prefs.blockNewAppsByDefault,
                         onCheckedChange = { viewModel.setBlockNewApps(it) }
@@ -174,151 +162,14 @@ fun SettingsScreen(
             }
         }
 
-        // 2. Battery & Data Analytics Section
+        // 3. Quick Settings tiles
         item {
-            Text(
-                text = stringResource(R.string.ui_battery_data_transparency),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            QuickSettingsTilesSection()
         }
 
+        // 4. Backup & reset
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = M3ShapesTokens.CornerLargeIncreased,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            ) {
-                Column(
-                    modifier = Modifier.padding(AppSpacing.content),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.BatterySaver, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Text(
-                            text = stringResource(R.string.ui_zero_overhead_architecture),
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    Text(
-                        text = stringResource(R.string.ui_netguardian_inspects_packet_headers_purely_inside_the),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 16.sp
-                    )
-
-                    if (topBlockedApps.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.ui_most_blocked_applications),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        topBlockedApps.forEach { stat ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stat.appName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "${stat.blockedCount} attempts blocked",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = netGuardian.blocked
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 3. Android Background Execution Architecture Guide
-        item {
-            Text(
-                text = stringResource(R.string.ui_system_architecture_insights),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = M3ShapesTokens.CornerLargeIncreased,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            ) {
-                Column(
-                    modifier = Modifier.padding(AppSpacing.content),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    TextButton(
-                        onClick = { showBackgroundGuide = !showBackgroundGuide },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            stringResource(R.string.ui_how_android_background_controls_work),
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(stringResource(if (showBackgroundGuide) R.string.hide_details else R.string.show_details),
-                            modifier = Modifier.padding(start = AppSpacing.small))
-                    }
-                    if (showBackgroundGuide) {
-                        Text(
-                            text = stringResource(R.string.ui_1_cutting_network_vs_killing_processes_nandroid),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    FilledTonalButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            try {
-                                val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                                context.startActivity(intent)
-                            } catch (_: Exception) {
-                                Toast.makeText(context, "Open System Settings > Battery", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = CircleShape
-                    ) {
-                        Icon(Icons.Default.BatteryAlert, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.ui_open_battery_optimization_whitelist), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-
-        // 4. Backup & Restore (JSON)
-        item {
-            Text(
-                text = stringResource(R.string.ui_backup_migration),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SectionHeader(text = stringResource(R.string.ui_backup_and_reset))
         }
 
         item {
@@ -373,7 +224,6 @@ fun SettingsScreen(
             }
         }
 
-        // 5. Reset & About
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -415,6 +265,111 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+        }
+
+        // 5. Advanced (collapsed): battery and how background blocking works
+        item {
+            SectionHeader(text = stringResource(R.string.ui_advanced))
+        }
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = M3ShapesTokens.CornerLargeIncreased,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(AppSpacing.content),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                showAdvanced = !showAdvanced
+                            }
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            IconDisc(
+                                icon = Icons.Default.BatterySaver,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                discSize = 38.dp
+                            )
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.ui_battery_and_background),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.ui_battery_and_background_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(if (showAdvanced) R.string.hide_details else R.string.show_details),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = AppSpacing.small)
+                        )
+                    }
+
+                    if (showAdvanced) {
+                        Text(
+                            text = stringResource(R.string.ui_how_netguardian_works),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.ui_how_netguardian_works_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 16.sp
+                        )
+
+                        Text(
+                            text = stringResource(R.string.ui_how_background_blocking_works),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.ui_1_cutting_network_vs_killing_processes_nandroid),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        FilledTonalButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                try {
+                                    val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                                    context.startActivity(intent)
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Open System Settings > Battery", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CircleShape
+                        ) {
+                            Icon(Icons.Default.BatteryAlert, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.ui_open_battery_optimization_whitelist), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
@@ -589,20 +544,12 @@ fun SettingToggleRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.weight(1f)
         ) {
-            Surface(
-                modifier = Modifier.size(38.dp),
-                shape = opticalInnerShape(20.dp, 16.dp),
-                color = if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
+            IconDisc(
+                icon = icon,
+                containerColor = if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                discSize = 38.dp
+            )
             Column {
                 Text(
                     text = title,

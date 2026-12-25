@@ -4,6 +4,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.example.ui.components.AppSearchField
+import com.example.ui.components.IconDisc
+import com.example.ui.components.InlineEmptyState
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.StatusPill
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.MaterialTheme
 import com.example.ui.components.DnsAddressField
 import com.example.ui.components.isIpv4Address
 import com.example.ui.theme.NetGuardianTheme
@@ -47,5 +54,30 @@ class SharedUiTest {
             assertFalse(it, isIpv4Address(it))
         }
         assertTrue(isIpv4Address("192.168.1.1"))
+    }
+
+    @Test fun sharedDiscPillHeaderAndEmptyStateRender() {
+        compose.setContent { NetGuardianTheme {
+            IconDisc(
+                icon = Icons.Default.Security,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            StatusPill(
+                text = "Protection is off",
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                dotColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SectionHeader("ADVANCED")
+            InlineEmptyState(
+                title = "No custom rules yet",
+                description = "Add a domain above to block it for every app.",
+                icon = Icons.Default.Security
+            )
+        } }
+        compose.onNodeWithText("Protection is off").assertExists()
+        compose.onNodeWithText("ADVANCED").assertExists()
+        compose.onNodeWithText("No custom rules yet").assertExists()
     }
 }

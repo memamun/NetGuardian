@@ -11,7 +11,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,6 +83,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.QuickMode
 import com.example.firewall.NetworkType
 import com.example.ui.MainViewModel
+import com.example.ui.components.IconDisc
+import com.example.ui.components.InlineEmptyState
 import com.example.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -451,19 +452,13 @@ fun StatCard(
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .background(iconTint.copy(alpha = 0.12f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(15.dp)
-                    )
-                }
+                IconDisc(
+                    icon = icon,
+                    containerColor = iconTint.copy(alpha = 0.12f),
+                    contentColor = iconTint,
+                    discSize = 28.dp,
+                    iconSize = 15.dp
+                )
             }
             Text(
                 text = value,
@@ -696,19 +691,12 @@ fun RecentActivityPreviewCard(
             )
         ) {
             if (logs.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_no_connection_events_logged_yet_nstart_firewall),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                }
+                InlineEmptyState(
+                    title = stringResource(R.string.ui_no_activity_yet),
+                    description = stringResource(R.string.ui_no_activity_yet_description),
+                    icon = Icons.Default.Security,
+                    modifier = Modifier.fillMaxWidth()
+                )
             } else {
                 Column {
                     logs.forEachIndexed { index, log ->
@@ -730,19 +718,11 @@ fun RecentActivityPreviewCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .background(MaterialTheme.colorScheme.surfaceContainerLow, opticalInnerShape(20.dp, 10.dp)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = if (log.isBlocked) Icons.Default.Block else Icons.Default.Security,
-                                        contentDescription = null,
-                                        tint = if (log.isBlocked) netGuardian.blocked else MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                IconDisc(
+                                    icon = if (log.isBlocked) Icons.Default.Block else Icons.Default.Security,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    contentColor = if (log.isBlocked) netGuardian.blocked else MaterialTheme.colorScheme.primary
+                                )
                                 Column {
                                     Text(
                                         text = log.appName,

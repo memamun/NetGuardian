@@ -11,7 +11,6 @@ import com.example.data.PreferencesRepository
 import com.example.data.QuickMode
 import com.example.data.UpstreamDnsType
 import com.example.data.UserPreferences
-import com.example.database.AppBlockedStat
 import com.example.database.AppDatabase
 import com.example.database.AppRuleEntity
 import com.example.database.BlocklistEntity
@@ -235,12 +234,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         scope = kotlinx.coroutines.CoroutineScope(viewModelScope.coroutineContext + storageErrors),
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = 0
-    )
-
-    val topBlockedApps: StateFlow<List<AppBlockedStat>> = dao.getTopBlockedApps(5).stateIn(
-        scope = kotlinx.coroutines.CoroutineScope(viewModelScope.coroutineContext + storageErrors),
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
     )
 
     // Actions

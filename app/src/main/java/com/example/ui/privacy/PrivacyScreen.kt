@@ -1,6 +1,10 @@
 package com.example.ui.privacy
 
 import com.example.firewall.FirewallState
+import com.example.ui.components.IconDisc
+import com.example.ui.components.InlineEmptyState
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.StatusPill
 
 
 import androidx.compose.ui.semantics.semantics
@@ -12,7 +16,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -157,20 +160,13 @@ fun PrivacyScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Surface(
-                            shape = opticalInnerShape(20.dp, 18.dp),
-                            color = if (prefs.dnsFilteringEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier.size(42.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Dns,
-                                    contentDescription = null,
-                                    tint = if (prefs.dnsFilteringEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
+                        IconDisc(
+                            icon = Icons.Default.Dns,
+                            containerColor = if (prefs.dnsFilteringEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                            contentColor = if (prefs.dnsFilteringEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            discSize = 42.dp,
+                            iconSize = 24.dp
+                        )
                         Column(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                             modifier = Modifier.weight(1f, fill = false)
@@ -243,14 +239,7 @@ fun PrivacyScreen(
 
         // Protection Categories Section
         item {
-            Text(
-                text = stringResource(R.string.ui_built_in_protection_rules),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SectionHeader(text = stringResource(R.string.ui_built_in_protection_rules))
         }
 
         item {
@@ -369,11 +358,11 @@ fun PrivacyScreen(
         // Custom Domains List
         if (customDomains.isEmpty()) {
             item {
-                Text(
-                    text = stringResource(R.string.ui_no_custom_block_rules_added_yet),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                InlineEmptyState(
+                    title = stringResource(R.string.ui_no_custom_block_rules_added_yet),
+                    description = stringResource(R.string.ui_no_custom_rules_description),
+                    icon = Icons.Default.Dns,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         } else {
@@ -388,14 +377,7 @@ fun PrivacyScreen(
 
         // Upstream DNS Resolver (Local First, Zero Mandatory Third-Party Servers)
         item {
-            Text(
-                text = stringResource(R.string.ui_upstream_dns_resolver),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SectionHeader(text = stringResource(R.string.ui_upstream_dns_resolver))
         }
 
         item {
@@ -416,20 +398,12 @@ fun PrivacyScreen(
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = opticalInnerShape(20.dp, 16.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(38.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Router,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
+                        IconDisc(
+                            icon = Icons.Default.Router,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            discSize = 38.dp
+                        )
                         Column(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                             modifier = Modifier.weight(1f)
@@ -586,20 +560,11 @@ fun CategoryCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Surface(
-                        shape = opticalInnerShape(20.dp, 16.dp),
-                        color = if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
+                    IconDisc(
+                        icon = icon,
+                        containerColor = if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     Column(
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.tiny),
                         modifier = Modifier.weight(1f, fill = false)
@@ -611,19 +576,12 @@ fun CategoryCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Surface(
-                            shape = M3ShapesTokens.CornerExtraSmall,
-                            color = if (enabled && domainCount > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
-                            Text(
-                                text = if (domainCount > 0) "$domainCount patterns" else "Active (built-in)",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                ),
-                                color = if (enabled && domainCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
+                        StatusPill(
+                            text = if (domainCount > 0) "$domainCount patterns" else "Active (built-in)",
+                            containerColor = if (enabled && domainCount > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainerLow,
+                            contentColor = if (enabled && domainCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            compact = true
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
