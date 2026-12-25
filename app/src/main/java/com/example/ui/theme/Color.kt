@@ -6,61 +6,63 @@ import androidx.compose.ui.graphics.Color
 // Centralized Material 3 Design System Colors
 // ==========================================
 
-// Primary Brand Palette (High-contrast Sapphire & Oceanic Indigo)
-val SleekPrimary = Color(0xFF0061A4)
-val SleekPrimaryContainer = Color(0xFFD1E4FF)
-val SleekOnPrimaryContainer = Color(0xFF001D36)
-val SleekPrimaryText = Color(0xFF001D36)
-val SleekBodyText = Color(0xFF1A1C1E)
-val SleekMutedText = Color(0xFF44474E)
+// Brand palette: graphite + deep teal. Brand (action) is kept separate
+// from status colours (protected green / blocked coral / warning amber),
+// following premium privacy-app practice: colour means state, not decoration.
+val SleekPrimary = Color(0xFF0E7C86)
+val SleekPrimaryContainer = Color(0xFFD7F0F2)
+val SleekOnPrimaryContainer = Color(0xFF07333A)
+val SleekPrimaryText = Color(0xFF07333A)
+val SleekBodyText = Color(0xFF141A1C)
+val SleekMutedText = Color(0xFF5B666B)
 
 // Light Surfaces & Outlines (M3 Tone-based Containers)
-val SleekBackground = Color(0xFFFDFBFF)
+val SleekBackground = Color(0xFFF7F8F7)
 val SleekSurface = Color(0xFFFFFFFF)
-val SleekSurfaceVariant = Color(0xFFF0F4F8)
-val SleekCardBackground = Color(0xFFF0F4F8)
-val SleekBorder = Color(0xFFC2C7CF)
-val SleekDivider = Color(0x80C2C7CF)
+val SleekSurfaceVariant = Color(0xFFEEF2F1)
+val SleekCardBackground = Color(0xFFEEF2F1)
+val SleekBorder = Color(0xFFD8DEDC)
+val SleekDivider = Color(0x66D8DEDC)
 
 val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
-val LightSurfaceContainerLow = Color(0xFFF7F9FC)
-val LightSurfaceContainer = Color(0xFFF0F4F8)
-val LightSurfaceContainerHigh = Color(0xFFE8EEF4)
-val LightSurfaceContainerHighest = Color(0xFFDFE6EF)
+val LightSurfaceContainerLow = Color(0xFFFFFFFF)
+val LightSurfaceContainer = Color(0xFFEEF2F1)
+val LightSurfaceContainerHigh = Color(0xFFE6ECEA)
+val LightSurfaceContainerHighest = Color(0xFFDCE5E2)
 
 // Dark Theme Surfaces & Outlines (Slate Obsidian & Deep Navy)
-val DarkBackground = Color(0xFF090E17)
-val DarkSurface = Color(0xFF111927)
-val DarkSurfaceVariant = Color(0xFF1A2436)
-val DarkSurfaceElevated = Color(0xFF1E2B3E)
-val DarkCardBackground = Color(0xFF141D2C)
-val DarkBorder = Color(0xFF2A394E)
-val DarkDivider = Color(0xFF223044)
+val DarkBackground = Color(0xFF0B1114)
+val DarkSurface = Color(0xFF121A1E)
+val DarkSurfaceVariant = Color(0xFF1B262B)
+val DarkSurfaceElevated = Color(0xFF223137)
+val DarkCardBackground = Color(0xFF172126)
+val DarkBorder = Color(0xFF2C3A40)
+val DarkDivider = Color(0xFF243238)
 
-val DarkSurfaceContainerLowest = Color(0xFF070C13)
-val DarkSurfaceContainerLow = Color(0xFF0E1522)
-val DarkSurfaceContainer = Color(0xFF141D2C)
-val DarkSurfaceContainerHigh = Color(0xFF1A2536)
-val DarkSurfaceContainerHighest = Color(0xFF223044)
+val DarkSurfaceContainerLowest = Color(0xFF080D0F)
+val DarkSurfaceContainerLow = Color(0xFF172126)
+val DarkSurfaceContainer = Color(0xFF172126)
+val DarkSurfaceContainerHigh = Color(0xFF1E2A30)
+val DarkSurfaceContainerHighest = Color(0xFF243238)
 
 // Scrim (32% opacity per M3 specification)
 val M3Scrim = Color(0x52000000)
 
 // Dark Theme Primary & Secondary
-val DarkPrimary = Color(0xFF70B6FF)
-val DarkOnPrimary = Color(0xFF003058)
-val DarkPrimaryContainer = Color(0xFF0D3B66)
-val DarkOnPrimaryContainer = Color(0xFFCEE5FF)
+val DarkPrimary = Color(0xFF5FD3DC)
+val DarkOnPrimary = Color(0xFF04333A)
+val DarkPrimaryContainer = Color(0xFF0B3D44)
+val DarkOnPrimaryContainer = Color(0xFFD2F4F6)
 
-val DarkSecondary = Color(0xFF8BB5E8)
-val DarkOnSecondary = Color(0xFF00305F)
-val DarkSecondaryContainer = Color(0xFF1E3A5F)
-val DarkOnSecondaryContainer = Color(0xFFD6E4FF)
+val DarkSecondary = Color(0xFF9FC6C9)
+val DarkOnSecondary = Color(0xFF123A3E)
+val DarkSecondaryContainer = Color(0xFF1D3438)
+val DarkOnSecondaryContainer = Color(0xFFD9ECEB)
 
 // Dark Theme Text Colors
-val DarkTextPrimary = Color(0xFFE6EDF5)
-val DarkTextSecondary = Color(0xFFCBD5E1)
-val DarkTextMuted = Color(0xFF94A3B8)
+val DarkTextPrimary = Color(0xFFEDF3F2)
+val DarkTextSecondary = Color(0xFFC7D2D0)
+val DarkTextMuted = Color(0xFF93A5A3)
 
 // Semantic Security & Protection Status Tokens
 // 1. Safe / Active / Allowed
@@ -73,7 +75,7 @@ val DarkSuccessContainer = Color(0xFF093E23)
 val DarkOnSuccessContainer = Color(0xFFA7F3D0)
 
 // 2. Blocked / Error / Attention
-val SleekBlockedRed = Color(0xFFBA1A1A)
+val SleekBlockedRed = Color(0xFFC2413A)
 val SleekBlockedContainer = Color(0xFFFFDAD6)
 val SleekOnBlockedContainer = Color(0xFF410002)
 
@@ -82,12 +84,12 @@ val DarkBlockedContainer = Color(0xFF4A1015)
 val DarkOnBlockedContainer = Color(0xFFFFDAD6)
 
 // 3. Allowed Blue (Network Active)
-val SleekAllowedBlue = Color(0xFF0061A4)
-val SleekAllowedContainer = Color(0xFFD1E4FF)
+val SleekAllowedBlue = Color(0xFF0E7C86)
+val SleekAllowedContainer = Color(0xFFD7F0F2)
 val SleekAllowedGreen = LightSafeGreen
 
-val DarkAllowedContainer = Color(0xFF0E385E)
-val DarkOnAllowedContainer = Color(0xFFBFDEFF)
+val DarkAllowedContainer = Color(0xFF0B3D44)
+val DarkOnAllowedContainer = Color(0xFFD2F4F6)
 
 // 4. Warning / Attention Needed
 val StatusWarningAmber = Color(0xFFD97706)
@@ -108,15 +110,15 @@ val DarkSleekPrimaryContainer = DarkPrimaryContainer
 
 val CyanElectric = SleekPrimary
 val CyanGlow = SleekPrimaryContainer
-val CyanDeep = Color(0xFF004880)
+val CyanDeep = Color(0xFF09565E)
 
-val IndigoSoft = Color(0xFF9ECAFF)
+val IndigoSoft = Color(0xFFA8E0E4)
 val IndigoDeep = SleekPrimary
-val IndigoMuted = Color(0xFF00325B)
+val IndigoMuted = Color(0xFF07333A)
 
 val StatusSafeGreen = LightSafeGreen
 val StatusBlockedRed = SleekBlockedRed
-val SleekInactiveContainer = Color(0xFFEEF2F6)
+val SleekInactiveContainer = Color(0xFFEDF1F0)
 
 
 

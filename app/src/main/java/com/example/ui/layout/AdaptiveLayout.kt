@@ -76,7 +76,7 @@ fun rememberM3LayoutInfo(): M3LayoutInfo {
         else -> M3Breakpoint.ExtraLarge
     }
 
-    val margin = if (breakpoint == M3Breakpoint.Compact) 16.dp else 24.dp
+    val margin = if (breakpoint == M3Breakpoint.Compact) 20.dp else 28.dp
     val spacer = 24.dp
     val fixedPaneWidth = when (breakpoint) {
         M3Breakpoint.Compact, M3Breakpoint.Medium -> 0.dp
@@ -116,7 +116,7 @@ fun AdaptiveNavigationScaffold(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Box(
                 modifier = Modifier
@@ -127,7 +127,7 @@ fun AdaptiveNavigationScaffold(
             }
             // Navigation area uses surfaceContainer per M3 specification
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 navigationBar()
@@ -138,11 +138,11 @@ fun AdaptiveNavigationScaffold(
         Row(
             modifier = modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             // Navigation area uses surfaceContainer per M3 specification
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxHeight()
             ) {
                 navigationRail()

@@ -112,13 +112,13 @@ fun QuickSettingsTilesSection(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         ) {
             Column(
                 modifier = Modifier.padding(AppSpacing.content),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(
                     text = stringResource(R.string.ui_control_netguardian_directly_from_your_android_notification),
@@ -256,7 +256,7 @@ fun QuickSettingsTilesSection(
                             .fillMaxWidth()
                             .background(
                                 MaterialTheme.colorScheme.surfaceContainerLow,
-                                RoundedCornerShape(12.dp)
+                                RoundedCornerShape(24.dp)
                             )
                             .padding(AppSpacing.medium),
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
@@ -287,7 +287,7 @@ private fun TilePreviewItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(24.dp))
             .padding(AppSpacing.medium),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium),
         verticalAlignment = Alignment.CenterVertically

@@ -196,7 +196,7 @@ fun AppsScreen(
                     Row(
                         modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
@@ -318,7 +318,7 @@ fun AppsScreen(
                                     ) {
                                         Text(
                                             text = "$count",
-                                            fontSize = 10.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
@@ -770,13 +770,13 @@ fun AppItemCard(
             .testTag("app_card_${app.packageName}"),
         shape = M3ShapesTokens.CornerLargeIncreased,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         border = BorderStroke(
             1.dp,
             if (isBlocked) netGuardian.blocked.copy(alpha = 0.45f)
             else if (isWifiBlocked || isMobileBlocked || rule.blockBackground) netGuardian.warning.copy(alpha = 0.35f)
-            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
         )
     ) {
         Column(
@@ -1024,7 +1024,7 @@ fun AppDetailSheetContent(
             Box(
                 modifier = Modifier
                     .size(52.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerLow),
                 contentAlignment = Alignment.Center
             ) {
@@ -1120,7 +1120,7 @@ fun AppDetailSheetContent(
                         }
                     },
                     selected = index == selectedPresetIndex,
-                    label = { Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+                    label = { Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
                 )
             }
         }
@@ -1129,11 +1129,11 @@ fun AppDetailSheetContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = M3ShapesTokens.CornerLargeIncreased,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
             ) {
                 Text(
@@ -1168,11 +1168,11 @@ fun AppDetailSheetContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = M3ShapesTokens.CornerLargeIncreased,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
             ) {
                 Text(
@@ -1218,11 +1218,11 @@ fun AppDetailSheetContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = M3ShapesTokens.CornerLargeIncreased,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
             ) {
                 Text(
@@ -1271,9 +1271,9 @@ fun BackgroundActivitySection(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
             ) {
                 Column(
                     modifier = Modifier.padding(AppSpacing.content),
@@ -1306,7 +1306,7 @@ fun BackgroundActivitySection(
                         ) {
                             Icon(Icons.Default.SyncDisabled, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.ui_background), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.ui_background), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
 
                         FilledTonalButton(
@@ -1321,7 +1321,7 @@ fun BackgroundActivitySection(
                         ) {
                             Icon(Icons.Default.ScreenLockPortrait, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.ui_screen_off), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.ui_screen_off), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
 
                         FilledTonalButton(
@@ -1336,7 +1336,7 @@ fun BackgroundActivitySection(
                         ) {
                             Icon(Icons.Default.HourglassEmpty, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.ui_idle_standby), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.ui_idle_standby), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -1404,10 +1404,10 @@ fun AppBackgroundItemCard(
             .fillMaxWidth()
             .testTag("app_bg_card_${app.packageName}"),
         shape = M3ShapesTokens.CornerLargeIncreased,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(
             1.dp,
-            if (isBgBlocked) netGuardian.blocked.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            if (isBgBlocked) netGuardian.blocked.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
         )
     ) {
         Row(
