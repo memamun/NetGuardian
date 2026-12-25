@@ -36,7 +36,7 @@ fun AppSearchField(
         singleLine = true,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
         colors = TextFieldDefaults.colors(focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow, focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrect = false),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         modifier = modifier
     )
