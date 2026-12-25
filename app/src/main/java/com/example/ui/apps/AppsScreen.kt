@@ -639,8 +639,8 @@ fun AppsScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp, top = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp, top = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(
                         items = apps,
@@ -783,7 +783,7 @@ fun AppItemCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Top Row: App Icon, Names & Status Pill
             Row(
@@ -1264,8 +1264,8 @@ fun BackgroundActivitySection(
         modifier = modifier
             .fillMaxSize()
             .testTag("background_activity_section"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp, top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp, top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Global Quick Actions Card
         item {
@@ -1277,7 +1277,7 @@ fun BackgroundActivitySection(
             ) {
                 Column(
                     modifier = Modifier.padding(AppSpacing.content),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.ui_global_background_rules),

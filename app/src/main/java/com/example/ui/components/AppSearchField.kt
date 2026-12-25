@@ -21,7 +21,7 @@ fun AppSearchField(
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
-    OutlinedTextField(
+    TextField(
         value = query,
         onValueChange = onQueryChange,
         label = { Text(label, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium) },
@@ -34,7 +34,8 @@ fun AppSearchField(
             }
         },
         singleLine = true,
-        shape = MaterialTheme.shapes.large,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
+        colors = TextFieldDefaults.colors(focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow, focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrect = false),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         modifier = modifier

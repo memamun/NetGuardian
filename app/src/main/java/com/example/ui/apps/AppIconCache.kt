@@ -8,8 +8,11 @@ import android.graphics.drawable.Drawable
 import android.util.LruCache
 
 object AppIconCache {
-    // Cache up to 300 bitmaps in memory for instant 60/120fps scrolling
-    private val memoryCache = LruCache<String, Bitmap>(300)
+    // Byte-bounded (8 MiB) so scrolling stays smooth without holding
+    // hundreds of full-size bitmaps in memory.
+    private val memoryCache = object : LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
 
     fun get(packageName: String): Bitmap? {
         return memoryCache.get(packageName)
@@ -37,12 +40,12 @@ object AppIconCache {
     private fun drawableToBitmap(drawable: Drawable): Bitmap? {
         if (drawable is BitmapDrawable && drawable.bitmap != null) {
             val b = drawable.bitmap
-            if (b.width <= 192 && b.height <= 192) return b
+            if (b.width <= 96 && b.height <= 96) return b
         }
         val rawWidth = if (drawable.intrinsicWidth > 0) drawable.intrinsicWidth else 72
         val rawHeight = if (drawable.intrinsicHeight > 0) drawable.intrinsicHeight else 72
-        val width = minOf(rawWidth, 192)
-        val height = minOf(rawHeight, 192)
+        val width = minOf(rawWidth, 96)
+        val height = minOf(rawHeight, 96)
         return try {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)

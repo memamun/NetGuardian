@@ -160,8 +160,8 @@ fun DashboardScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("dashboard_screen"),
-        contentPadding = PaddingValues(AppSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.content)
+        contentPadding = PaddingValues(horizontal = AppSpacing.page, vertical = AppSpacing.section),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.section)
     ) {
         // 1. Hero Status Card
         item {
@@ -195,43 +195,6 @@ fun DashboardScreen(
             )
         }
 
-        item {
-            Card(
-                shape = M3ShapesTokens.CornerLargeIncreased,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(M3ShapesTokens.CornerLargeIncreased)
-                    .clickable(enabled = onNavigateToSettings != null) { onNavigateToSettings?.invoke() }
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.tiles_short_title),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.tiles_short_detail),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
 
         // 4. Live Connection Activity Feed Preview
         item {
@@ -241,10 +204,6 @@ fun DashboardScreen(
             )
         }
 
-        // 5. Privacy & Architecture Transparency Card
-        item {
-            ArchitectureTransparencyCard()
-        }
     }
 }
 
@@ -323,32 +282,32 @@ fun HeroStatusCard(
         shape = M3ShapesTokens.CornerExtraLarge,
         colors = CardDefaults.cardColors(containerColor = container, contentColor = foreground)
     ) {
-        Column(Modifier.padding(AppSpacing.content), verticalArrangement = Arrangement.spacedBy(AppSpacing.content)) {
+        Column(Modifier.padding(AppSpacing.hero), verticalArrangement = Arrangement.spacedBy(AppSpacing.section)) {
             Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium), verticalAlignment = Alignment.Top) {
                 // My design decision (not in M3): compact status emblem with spatial spring scaling
                 Surface(
                     shape = CircleShape,
                     color = foreground.copy(alpha = 0.08f),
-                    modifier = Modifier.size(48.dp).scale(emblemScale)
+                    modifier = Modifier.size(56.dp).scale(emblemScale)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = if (paused || error) Icons.Default.Block else Icons.Default.Shield,
                             contentDescription = null,
                             tint = foreground,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(28.dp)
                         )
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.tiny)) {
-                    Text(title, style = MaterialTheme.emphasizedTypography.titleLarge)
+                    Text(title, style = MaterialTheme.emphasizedTypography.headlineSmall)
                     Text(description, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Button(
                 onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onToggle() },
-                modifier = Modifier.fillMaxWidth().testTag("firewall_toggle_button"),
-                shape = M3ShapesTokens.CornerMedium,
+                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("firewall_toggle_button"),
+                shape = M3ShapesTokens.CornerFull,
                 colors = if (active) {
                     ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
@@ -471,11 +430,7 @@ fun StatCard(
         modifier = modifier.testTag(tag),
         shape = M3ShapesTokens.CornerLargeIncreased,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Column(
@@ -541,11 +496,7 @@ fun QuickControlsCard(
             .testTag("quick_controls_card"),
         shape = M3ShapesTokens.CornerLargeIncreased,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Column(
@@ -588,59 +539,7 @@ fun QuickControlsCard(
                 }
             }
 
-            // 1. Master Firewall ON/OFF Toggle
-            Surface(
-                shape = opticalInnerShape(20.dp, 8.dp),
-                color = if (isFirewallActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow,
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (isFirewallActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant
-                )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Shield,
-                            contentDescription = null,
-                            tint = if (isFirewallActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Column {
-                            Text(
-                                text = stringResource(R.string.ui_firewall_on_off),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = if (isFirewallActive) "Active • Enforcing packet rules" else "Paused • All traffic bypasses",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isFirewallActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    Switch(
-                        checked = isFirewallActive,
-                        onCheckedChange = { onToggleFirewall() },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.primary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
-                            uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLow
-                        )
-                    )
-                }
-            }
-
+            // Network profile modes (master toggle lives in the hero card only)
             // 2. M3 Expressive Connected Button Group for Network Profiles
             Text(
                 text = stringResource(R.string.ui_network_profile_modes),
@@ -740,24 +639,6 @@ fun QuickControlsCard(
                 }
             }
 
-            // 4. Quick Tile / Notification Explanation
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Text(
-                    text = stringResource(R.string.ui_control_modes_live_in_your_notification_drawer),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
