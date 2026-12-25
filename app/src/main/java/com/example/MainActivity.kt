@@ -264,6 +264,10 @@ class MainActivity : ComponentActivity() {
                         NavHost(
                             navController = navController,
                             startDestination = Screen.Dashboard.route,
+                            enterTransition = { fadeIn(tween(150)) },
+                            exitTransition = { fadeOut(tween(150)) },
+                            popEnterTransition = { fadeIn(tween(150)) },
+                            popExitTransition = { fadeOut(tween(150)) },
                             modifier = Modifier.fillMaxSize()
                         ) {
                             composable(Screen.Dashboard.route) {
@@ -361,7 +365,7 @@ class MainActivity : ComponentActivity() {
                                                 label = {
                                                     Text(
                                                         stringResource(if (screen == Screen.Logs) R.string.nav_logs_short else screen.titleRes),
-                                                        fontSize = 11.sp,
+                                                        fontSize = 12.sp,
                                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                                     )
                                                 },
@@ -369,8 +373,8 @@ class MainActivity : ComponentActivity() {
                                                     selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                                     selectedTextColor = MaterialTheme.colorScheme.onSurface,
                                                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                                 ),
                                                 modifier = Modifier.testTag("nav_item_${screen.route}")
                                             )
@@ -432,7 +436,7 @@ class MainActivity : ComponentActivity() {
                                         label = {
                                             Text(
                                                 stringResource(if (screen == Screen.Logs) R.string.nav_logs_short else screen.titleRes),
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                             )
                                         },
@@ -440,8 +444,8 @@ class MainActivity : ComponentActivity() {
                                             selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                             selectedTextColor = MaterialTheme.colorScheme.onSurface,
                                             indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                         ),
                                         modifier = Modifier.testTag("nav_item_${screen.route}")
                                     )
