@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -85,6 +87,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import com.example.ui.components.AppSearchField
+import com.example.ui.components.AppsLoadingSkeleton
 import com.example.ui.components.ScreenState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
@@ -617,11 +620,7 @@ fun AppsScreen(
         if (selectedTab == 0) {
             // Body List of Apps
             if (isAppsLoading && apps.isEmpty()) {
-                ScreenState(
-                    title = stringResource(R.string.loading_apps),
-                    description = stringResource(R.string.loading_apps_description),
-                    loading = true, modifier = Modifier.fillMaxSize()
-                )
+                AppsLoadingSkeleton(modifier = Modifier.fillMaxSize())
             } else if (apps.isEmpty()) {
                 ScreenState(
                     title = stringResource(R.string.no_apps),
@@ -756,10 +755,10 @@ fun AppItemCard(
 
     // Semantic status pill logic
     val (statusLabel, statusBgColor, statusContentColor) = when {
-        isBlocked -> Triple("BLOCKED", netGuardian.blockedContainer, netGuardian.blocked)
-        isWifiBlocked && !isMobileBlocked -> Triple("MOBILE ONLY", netGuardian.warningContainer, netGuardian.warning)
-        !isWifiBlocked && isMobileBlocked -> Triple("WI-FI ONLY", netGuardian.warningContainer, netGuardian.warning)
-        (isWifiBlocked && isMobileBlocked) || rule.blockBackground || rule.blockScreenOff -> Triple("RESTRICTED", netGuardian.warningContainer, netGuardian.warning)
+        isBlocked -> Triple("BLOCKED", netGuardian.blockedContainer, netGuardian.onBlockedContainer)
+        isWifiBlocked && !isMobileBlocked -> Triple("MOBILE ONLY", netGuardian.warningContainer, netGuardian.onWarningContainer)
+        !isWifiBlocked && isMobileBlocked -> Triple("WI-FI ONLY", netGuardian.warningContainer, netGuardian.onWarningContainer)
+        (isWifiBlocked && isMobileBlocked) || rule.blockBackground || rule.blockScreenOff -> Triple("RESTRICTED", netGuardian.warningContainer, netGuardian.onWarningContainer)
         else -> Triple("ALLOWED", netGuardian.allowedContainer, netGuardian.onAllowedContainer)
     }
 
@@ -973,7 +972,7 @@ private fun MicroPolicyBadge(
     activeContainer: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     activeContent: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     inactiveContainer: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f),
-    inactiveContent: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    inactiveContent: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     Surface(
         shape = M3ShapesTokens.CornerExtraSmall,
@@ -1062,8 +1061,8 @@ fun AppDetailSheetContent(
                     )
 
                     val (statusText, statusBg, statusColor) = when {
-                        rule.isBlocked -> Triple("BLOCKED", netGuardian.blockedContainer, netGuardian.blocked)
-                        rule.blockWifi || rule.blockMobile || rule.blockBackground || rule.blockScreenOff -> Triple("RESTRICTED", netGuardian.warningContainer, netGuardian.warning)
+                        rule.isBlocked -> Triple("BLOCKED", netGuardian.blockedContainer, netGuardian.onBlockedContainer)
+                        rule.blockWifi || rule.blockMobile || rule.blockBackground || rule.blockScreenOff -> Triple("RESTRICTED", netGuardian.warningContainer, netGuardian.onWarningContainer)
                         else -> Triple("ALLOWED", netGuardian.allowedContainer, netGuardian.onAllowedContainer)
                     }
                     Surface(
@@ -1120,7 +1119,7 @@ fun AppDetailSheetContent(
                         }
                     },
                     selected = index == selectedPresetIndex,
-                    label = { Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                    label = { Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
             }
         }
@@ -1290,18 +1289,20 @@ fun BackgroundActivitySection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
+                    // Equal-height buttons so wrapped labels at large font
+                    // scales do not leave one button taller than the others.
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.small)
                     ) {
                         FilledTonalButton(
                             onClick = { onSetBlockAllBackground(true) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             shape = M3ShapesTokens.CornerFull,
                             contentPadding = PaddingValues(vertical = 8.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = netGuardian.blockedContainer,
-                                contentColor = netGuardian.blocked
+                                contentColor = netGuardian.onBlockedContainer
                             )
                         ) {
                             Icon(Icons.Default.SyncDisabled, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -1311,12 +1312,12 @@ fun BackgroundActivitySection(
 
                         FilledTonalButton(
                             onClick = { onSetBlockAllScreenOff(true) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             shape = M3ShapesTokens.CornerFull,
                             contentPadding = PaddingValues(vertical = 8.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = netGuardian.warningContainer,
-                                contentColor = netGuardian.warning
+                                contentColor = netGuardian.onWarningContainer
                             )
                         ) {
                             Icon(Icons.Default.ScreenLockPortrait, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -1326,7 +1327,7 @@ fun BackgroundActivitySection(
 
                         FilledTonalButton(
                             onClick = { onSetBlockAllDeviceIdle(true) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             shape = M3ShapesTokens.CornerFull,
                             contentPadding = PaddingValues(vertical = 8.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(

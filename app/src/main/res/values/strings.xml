@@ -208,6 +208,9 @@
     <string name="hero_start">Start firewall</string>
     <string name="hero_stop">Stop firewall</string>
     <string name="hero_resume">Resume protection</string>
+    <string name="hero_allow_permission">Allow VPN permission</string>
+    <string name="hero_retry">Try again</string>
+    <string name="hero_paused_until_detail">Paused until %1$s. Resume to apply your app and DNS rules.</string>
     <string name="tiles_short_title">Quick Settings shortcuts</string>
     <string name="tiles_short_detail">Control protection from the notification shade.</string>
     <string name="trackers_allowed">Trackers allowed</string>
