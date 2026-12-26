@@ -1,5 +1,6 @@
 package com.example
 
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -25,10 +26,8 @@ class AppItemCardTest {
     val compose = createComposeRule()
 
     @Test
-    fun appItemCard_rendersAllowedApp_andTriggersToggles() {
+    fun appItemCard_rendersAllowedApp_andTriggersBlockToggle() {
         var blockToggled = false
-        var wifiToggled = false
-        var mobileToggled = false
 
         val appItem = AppItem(
             packageName = "com.test.app",
@@ -49,8 +48,6 @@ class AppItemCardTest {
                 AppItemCard(
                     app = appItem,
                     onToggleBlock = { blockToggled = true },
-                    onToggleWifi = { wifiToggled = true },
-                    onToggleMobile = { mobileToggled = true },
                     onClick = {}
                 )
             }
@@ -61,11 +58,9 @@ class AppItemCardTest {
         compose.onNodeWithText("com.test.app").assertIsDisplayed()
         compose.onNodeWithText("ALLOWED").assertIsDisplayed()
 
-        compose.onNodeWithContentDescription("Block Wi-Fi").performClick()
-        assertTrue("Wi-Fi toggle should be called", wifiToggled)
-
-        compose.onNodeWithContentDescription("Block Mobile Data").performClick()
-        assertTrue("Mobile toggle should be called", mobileToggled)
+        // Per-network quick controls live in the detail sheet, not on the row.
+        compose.onNodeWithContentDescription("Block Wi-Fi").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Block Mobile Data").assertDoesNotExist()
 
         compose.onNodeWithContentDescription("Block App").performClick()
         assertTrue("Block toggle should be called", blockToggled)
@@ -94,8 +89,6 @@ class AppItemCardTest {
                 AppItemCard(
                     app = appItem,
                     onToggleBlock = { unblockToggled = true },
-                    onToggleWifi = {},
-                    onToggleMobile = {},
                     onClick = {}
                 )
             }

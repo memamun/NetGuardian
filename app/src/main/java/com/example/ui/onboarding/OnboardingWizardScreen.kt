@@ -10,6 +10,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,6 +21,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -189,7 +193,7 @@ fun OnboardingWizardScreen(
                             )
                         }
                     } else {
-                        Spacer(modifier = Modifier.size(36.dp))
+                        Spacer(modifier = Modifier.size(48.dp))
                     }
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -216,16 +220,21 @@ fun OnboardingWizardScreen(
                                 }
                             }
                         ) {
-                            Text(stringResource(R.string.ui_skip), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.ui_skip), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     } else {
-                        Spacer(modifier = Modifier.size(36.dp))
+                        Spacer(modifier = Modifier.size(48.dp))
                     }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
+                val animatedProgress by animateFloatAsState(
+                    targetValue = currentStep.toFloat() / totalSteps.toFloat(),
+                    animationSpec = tween(durationMillis = 300),
+                    label = "onboardingProgress"
+                )
                 LinearProgressIndicator(
-                    progress = { currentStep.toFloat() / totalSteps.toFloat() },
+                    progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp)
@@ -245,15 +254,14 @@ fun OnboardingWizardScreen(
                 modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 840.dp).fillMaxWidth(),
                 targetState = currentStep,
                 transitionSpec = {
-                    if (targetState > initialState) {
-                        (slideInHorizontally { width -> width } + fadeIn()).togetherWith(
-                            slideOutHorizontally { width -> -width } + fadeOut()
-                        )
-                    } else {
-                        (slideInHorizontally { width -> -width } + fadeIn()).togetherWith(
-                            slideOutHorizontally { width -> width } + fadeOut()
-                        )
-                    }
+                    // Short directional slide; a full-width default-duration
+                    // slide feels sluggish across ten steps.
+                    val enterOffset = if (targetState > initialState) 1 else -1
+                    (slideInHorizontally(tween(220)) { width -> enterOffset * width / 4 } +
+                        fadeIn(tween(220))).togetherWith(
+                        slideOutHorizontally(tween(220)) { width -> -enterOffset * width / 4 } +
+                            fadeOut(tween(220))
+                    )
                 },
                 label = "onboarding_step_transition"
             ) { step ->
@@ -355,6 +363,7 @@ private fun Step1Welcome(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
@@ -456,6 +465,7 @@ private fun Step2ExplainApp(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -590,6 +600,7 @@ private fun Step3PrivacyPromise(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -715,6 +726,7 @@ private fun Step4SetupChecklist(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -873,6 +885,7 @@ private fun Step5VpnPermission(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -953,7 +966,7 @@ private fun Step5VpnPermission(
                             Text(
                                 text = stringResource(R.string.ui_vpn_access_enabled),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = netGuardian.allowed
+                                color = netGuardian.onAllowedContainer
                             )
                             Text(
                                 text = stringResource(R.string.ui_android_has_authorized_local_traffic_inspection),
@@ -981,7 +994,7 @@ private fun Step5VpnPermission(
                             Text(
                                 text = stringResource(R.string.ui_vpn_access_wasn_t_granted),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = netGuardian.blocked
+                                color = netGuardian.onBlockedContainer
                             )
                             Text(
                                 text = stringResource(R.string.ui_the_firewall_cannot_filter_connections_without_this),
@@ -1065,6 +1078,7 @@ private fun Step6NotificationPermission(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1143,7 +1157,7 @@ private fun Step6NotificationPermission(
                         Text(
                             text = if (isTiramisuPlus) "Notifications enabled" else "Notification permission granted automatically",
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = netGuardian.allowed
+                            color = netGuardian.onAllowedContainer
                         )
                     }
                 }
@@ -1225,6 +1239,7 @@ private fun Step7BatteryOperation(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1261,7 +1276,7 @@ private fun Step7BatteryOperation(
                             Text(
                                 text = stringResource(R.string.ui_recommended),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = netGuardian.allowed,
+                                color = netGuardian.onAllowedContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -1298,7 +1313,7 @@ private fun Step7BatteryOperation(
                         Text(
                             text = stringResource(R.string.ui_unrestricted_battery_usage_is_active),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = netGuardian.allowed
+                            color = netGuardian.onAllowedContainer
                         )
                     }
                 }
@@ -1356,6 +1371,7 @@ private fun Step8OptionalPrivacyFeatures(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1493,7 +1509,7 @@ private fun Step9SystemAccessCheck(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.ui_checking_your_setup),
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
@@ -1546,7 +1562,7 @@ private fun Step9SystemAccessCheck(
                                 shape = RoundedCornerShape(24.dp),
                                 color = when (check.status) {
                                     DiagnosticStatus.READY -> netGuardian.allowedContainer
-                                    DiagnosticStatus.NEEDS_ATTENTION -> netGuardian.warning.copy(alpha = 0.15f)
+                                    DiagnosticStatus.NEEDS_ATTENTION -> netGuardian.warningContainer
                                     DiagnosticStatus.NOT_REQUIRED -> MaterialTheme.colorScheme.surfaceContainerLow
                                 }
                             ) {
@@ -1564,8 +1580,8 @@ private fun Step9SystemAccessCheck(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = when (check.status) {
-                                            DiagnosticStatus.READY -> netGuardian.allowed
-                                            DiagnosticStatus.NEEDS_ATTENTION -> netGuardian.warning
+                                            DiagnosticStatus.READY -> netGuardian.onAllowedContainer
+                                            DiagnosticStatus.NEEDS_ATTENTION -> netGuardian.onWarningContainer
                                             DiagnosticStatus.NOT_REQUIRED -> MaterialTheme.colorScheme.onSurfaceVariant
                                         }
                                     )
@@ -1612,6 +1628,7 @@ private fun Step10SetupComplete(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(AppSpacing.section),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1732,7 +1749,7 @@ private fun SummaryCheckRow(title: String, status: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         Text(
             status,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),

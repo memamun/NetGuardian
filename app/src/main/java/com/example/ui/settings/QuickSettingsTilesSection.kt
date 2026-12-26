@@ -39,7 +39,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +62,9 @@ import com.example.firewall.MobileDataTileService
 import com.example.firewall.TileHelper
 import com.example.firewall.WifiOnlyTileService
 import com.example.ui.theme.netGuardian
+import com.example.ui.components.IconDisc
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.StatusPill
 
 @Composable
 fun QuickSettingsTilesSection(
@@ -80,35 +82,7 @@ fun QuickSettingsTilesSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.ui_quick_settings_tiles),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-            ) {
-                Text(
-                    text = stringResource(R.string.ui_system_controls),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                )
-            }
-        }
+        SectionHeader(text = stringResource(R.string.ui_quick_settings_tiles))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -128,10 +102,10 @@ fun QuickSettingsTilesSection(
 
                 // 1. Firewall Tile
                 TilePreviewItem(
-                    title = "Firewall Tile",
-                    subtitle = "Toggle on-device protection with permission checking and instant pause",
+                    title = "Firewall",
+                    subtitle = "Turn protection on or off",
                     iconRes = R.drawable.ic_tile_firewall,
-                    statusBadge = "Main Switch",
+                    statusBadge = "Main switch",
                     onAddToShade = {
                         TileHelper.requestAddTile(
                             context = context,
@@ -147,10 +121,10 @@ fun QuickSettingsTilesSection(
 
                 // 2. Block All Tile
                 TilePreviewItem(
-                    title = "Block All Tile",
-                    subtitle = "Emergency lockdown: instantly blocks all non-system user apps while preserving rules",
+                    title = "Block all apps",
+                    subtitle = "Block every app you installed, keeping your saved rules",
                     iconRes = R.drawable.ic_tile_block_all,
-                    statusBadge = "Strict Mode",
+                    statusBadge = "Strict",
                     onAddToShade = {
                         TileHelper.requestAddTile(
                             context = context,
@@ -166,10 +140,10 @@ fun QuickSettingsTilesSection(
 
                 // 3. Wi-Fi Only Tile
                 TilePreviewItem(
-                    title = "Wi-Fi Only Tile",
-                    subtitle = if (hasCellular) "Restricts data to Wi-Fi networks and suspends mobile data" else "Unsupported on this device (No cellular radio)",
+                    title = "Wi-Fi only",
+                    subtitle = if (hasCellular) "Apps can use Wi-Fi, not mobile data" else "Not available on this device (no mobile data)",
                     iconRes = R.drawable.ic_tile_wifi_only,
-                    statusBadge = if (hasCellular) "Network Filter" else "Unsupported",
+                    statusBadge = if (hasCellular) "Wi-Fi" else "Unavailable",
                     enabled = hasCellular,
                     onAddToShade = {
                         if (hasCellular) {
@@ -188,10 +162,10 @@ fun QuickSettingsTilesSection(
 
                 // 4. Mobile Data Tile
                 TilePreviewItem(
-                    title = "Mobile Data Tile",
-                    subtitle = if (hasCellular) "App-level firewall cellular rule (independent of Android SIM radio toggle)" else "Unsupported on this device (No cellular radio)",
+                    title = "Block mobile data",
+                    subtitle = if (hasCellular) "Stop apps using mobile data; Wi-Fi still works" else "Not available on this device (no mobile data)",
                     iconRes = R.drawable.ic_tile_mobile_data,
-                    statusBadge = if (hasCellular) "Firewall Policy" else "Unsupported",
+                    statusBadge = if (hasCellular) "Mobile data" else "Unavailable",
                     enabled = hasCellular,
                     onAddToShade = {
                         if (hasCellular) {
@@ -292,22 +266,12 @@ private fun TilePreviewItem(
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(
-                    if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = iconRes),
-                contentDescription = title,
-                tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        IconDisc(
+            painter = painterResource(id = iconRes),
+            containerColor = if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            contentDescription = title
+        )
 
         Column(modifier = Modifier.weight(1f)) {
             Row(
@@ -320,17 +284,12 @@ private fun TilePreviewItem(
                     color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Surface(
-                    shape = CircleShape,
-                    color = if (enabled) netGuardian.allowedContainer else MaterialTheme.colorScheme.surfaceContainerLow
-                ) {
-                    Text(
-                        text = statusBadge,
-                        style = MaterialTheme.typography.labelSmall.copy( fontWeight = FontWeight.Bold),
-                        color = if (enabled) netGuardian.onAllowedContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
+                StatusPill(
+                    text = statusBadge,
+                    containerColor = if (enabled) netGuardian.allowedContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = if (enabled) netGuardian.onAllowedContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    compact = true
+                )
             }
 
             Text(

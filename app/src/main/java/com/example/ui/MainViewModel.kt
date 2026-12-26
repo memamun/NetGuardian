@@ -11,7 +11,6 @@ import com.example.data.PreferencesRepository
 import com.example.data.QuickMode
 import com.example.data.UpstreamDnsType
 import com.example.data.UserPreferences
-import com.example.database.AppBlockedStat
 import com.example.database.AppDatabase
 import com.example.database.AppRuleEntity
 import com.example.database.BlocklistEntity
@@ -43,10 +42,14 @@ enum class AppFilter {
     RESTRICTED
 }
 
+/**
+ * Logs filters. There is deliberately no ALLOWED filter: only blocked
+ * connections are logged (allowed apps bypass the tunnel), so an allowed
+ * filter could only ever show an empty or misleading list.
+ */
 enum class LogFilter {
     ALL,
-    BLOCKED,
-    ALLOWED
+    BLOCKED
 }
 
 sealed interface RootNavState {
@@ -131,7 +134,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
 
     val searchQuery = MutableStateFlow("")
-    val selectedFilter = MutableStateFlow(AppFilter.ALL)
+    val selectedFilter = MutableStateFlow(AppFilter.USER)
 
     val filteredApps: StateFlow<List<AppItem>> = combine(
         installedApps,
@@ -192,7 +195,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val matchesFilter = when (filter) {
                 LogFilter.ALL -> true
                 LogFilter.BLOCKED -> log.isBlocked
-                LogFilter.ALLOWED -> !log.isBlocked
             }
             val matchesQuery = query.isBlank() ||
                     log.destinationHost.contains(query, ignoreCase = true) ||
@@ -235,12 +237,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         scope = kotlinx.coroutines.CoroutineScope(viewModelScope.coroutineContext + storageErrors),
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = 0
-    )
-
-    val topBlockedApps: StateFlow<List<AppBlockedStat>> = dao.getTopBlockedApps(5).stateIn(
-        scope = kotlinx.coroutines.CoroutineScope(viewModelScope.coroutineContext + storageErrors),
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
     )
 
     // Actions

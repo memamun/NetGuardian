@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -42,7 +41,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -69,6 +67,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.DiagnosticStatus
 import com.example.data.DiagnosticsHelper
 import com.example.ui.MainViewModel
+import com.example.ui.components.IconDisc
+import com.example.ui.components.StatusPill
 import com.example.ui.theme.*
 
 @Composable
@@ -132,7 +132,12 @@ fun ProtectionSetupSection(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(Icons.Default.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    IconDisc(
+                        icon = Icons.Default.Security,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        discSize = 38.dp
+                    )
                     Column {
                         Text(
                             text = stringResource(R.string.ui_protection_setup_permissions),
@@ -163,9 +168,9 @@ fun ProtectionSetupSection(
             // 1. VPN Firewall
             PermissionItemRow(
                 icon = Icons.Default.VpnKey,
-                title = "VPN Firewall",
-                description = if (firewallActive) "Active — local traffic filtered" else if (isVpnAuth) "Ready — authorized on device" else "Android requires VPN authorization for local filtering",
-                status = if (firewallActive || isVpnAuth) "✓ Enabled" else "! Requires Auth",
+                title = "VPN permission",
+                description = if (firewallActive) "On — filtering traffic on this phone" else if (isVpnAuth) "Ready — permission granted" else "Android asks for VPN permission so NetGuardian can filter traffic on this phone",
+                status = if (firewallActive || isVpnAuth) "✓ Ready" else "! Permission needed",
                 isOk = isVpnAuth,
                 actionLabel = if (!isVpnAuth) "Authorize" else null,
                 onAction = { showVpnDisclosure = true }
@@ -231,7 +236,7 @@ fun ProtectionSetupSection(
             PermissionItemRow(
                 icon = Icons.Default.Notifications,
                 title = "Notifications",
-                description = if (!notifRequired) "Automatic on Android ${Build.VERSION.RELEASE}" else if (isNotifGranted) "Persistent status shade indicator permitted" else "Optional: show protection status and alerts",
+                description = if (!notifRequired) "Automatic on Android ${Build.VERSION.RELEASE}" else if (isNotifGranted) "Protection status can show in your notifications" else "Optional: show protection status and alerts",
                 status = if (notifOk) "✓ Enabled" else "! Restricted",
                 isOk = notifOk,
                 actionLabel = if (!notifOk) "Fix" else null,
@@ -241,9 +246,9 @@ fun ProtectionSetupSection(
             // 3. Battery Optimization
             PermissionItemRow(
                 icon = Icons.Default.BatterySaver,
-                title = "Battery Optimization",
-                description = if (isBatteryIgnored) "Battery exemption enabled; Android may still stop protection" else "Your device may restrict background operation.",
-                status = if (isBatteryIgnored) "✓ Unrestricted" else "! Restricted",
+                title = "Battery",
+                description = if (isBatteryIgnored) "Allowed to run in the background; Android may still stop protection" else "Your phone may stop protection to save battery.",
+                status = if (isBatteryIgnored) "✓ Allowed" else "! Restricted",
                 isOk = isBatteryIgnored,
                 actionLabel = if (!isBatteryIgnored) "Fix" else null,
                 onAction = { DiagnosticsHelper.openBatterySettings(context) }
@@ -252,8 +257,8 @@ fun ProtectionSetupSection(
             // 4. Installed Apps Access
             PermissionItemRow(
                 icon = Icons.Default.Apps,
-                title = "Installed Apps Access",
-                description = if (isAppQueryOk) "Can query installed apps for individual rule assignment" else "Cannot inspect installed packages",
+                title = "Installed apps",
+                description = if (isAppQueryOk) "NetGuardian can see your apps so you can set a rule for each one" else "NetGuardian cannot see your installed apps",
                 status = if (isAppQueryOk) "✓ Available" else "! Restricted",
                 isOk = isAppQueryOk,
                 actionLabel = if (!isAppQueryOk) "Settings" else null,
@@ -263,8 +268,8 @@ fun ProtectionSetupSection(
             // 5. Privacy Filters
             PermissionItemRow(
                 icon = Icons.Default.Dns,
-                title = "Privacy Filters",
-                description = "On-device DNS sinkhole for trackers and ad networks",
+                title = "Privacy filters",
+                description = "Blocks tracker and ad domains on this phone",
                 status = "○ Optional",
                 isOk = true,
                 actionLabel = null,
@@ -292,20 +297,13 @@ private fun PermissionItemRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = if (isOk) MaterialTheme.colorScheme.primaryContainer else netGuardian.warningContainer,
-            modifier = Modifier.size(36.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (isOk) MaterialTheme.colorScheme.primary else netGuardian.warning,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
+        IconDisc(
+            icon = icon,
+            containerColor = if (isOk) MaterialTheme.colorScheme.primaryContainer else netGuardian.warningContainer,
+            contentColor = if (isOk) MaterialTheme.colorScheme.primary else netGuardian.warning,
+            discSize = 36.dp,
+            iconSize = 18.dp
+        )
 
         Spacer(modifier = Modifier.width(12.dp))
 
@@ -319,17 +317,12 @@ private fun PermissionItemRow(
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Surface(
-                    shape = CircleShape,
-                    color = if (isOk) netGuardian.allowedContainer else netGuardian.warningContainer
-                ) {
-                    Text(
-                        text = status,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = if (isOk) netGuardian.onAllowedContainer else netGuardian.onWarningContainer,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
+                StatusPill(
+                    text = status,
+                    containerColor = if (isOk) netGuardian.allowedContainer else netGuardian.warningContainer,
+                    contentColor = if (isOk) netGuardian.onAllowedContainer else netGuardian.onWarningContainer,
+                    compact = true
+                )
             }
             Spacer(modifier = Modifier.height(2.dp))
             Text(
