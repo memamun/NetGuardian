@@ -2,16 +2,12 @@ package com.example.ui.apps
 
 
 import android.graphics.Bitmap
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,20 +27,16 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.ScreenLockPortrait
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
@@ -58,29 +51,22 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -107,7 +93,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -189,7 +174,7 @@ fun AppsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -207,7 +192,9 @@ fun AppsScreen(
                         Text(
                             text = stringResource(R.string.ui_tap_any_app_to_customize_per_network),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     IconButton(
@@ -252,7 +239,7 @@ fun AppsScreen(
                         .size(48.dp)
                         .testTag("apps_overflow_menu_button")
                 ) {
-                    val hasActiveFilter = selectedFilter != AppFilter.ALL || selectedTab != 0
+                    val hasActiveFilter = selectedFilter != AppFilter.USER || selectedTab != 0
                     BadgedBox(
                         badge = {
                             if (hasActiveFilter) {
@@ -535,6 +522,36 @@ fun AppsScreen(
             }
         }
 
+        // Sticky filter chips (search row above and this row stay pinned; only the list scrolls)
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 2.dp)
+                .testTag("apps_filter_chips"),
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.small)
+        ) {
+            items(
+                items = listOf(
+                    AppFilter.USER to "User Apps ($userCount)",
+                    AppFilter.ALL to "All Apps ($allCount)",
+                    AppFilter.SYSTEM to "System ($systemCount)",
+                    AppFilter.BLOCKED to "Blocked ($blockedCount)",
+                    AppFilter.RESTRICTED to "Restricted ($restrictedCount)"
+                ),
+                key = { it.first.name }
+            ) { (filter, label) ->
+                FilterChip(
+                    selected = selectedFilter == filter,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        viewModel.selectedFilter.value = filter
+                    },
+                    label = { Text(label) },
+                    modifier = Modifier.testTag("apps_filter_chip_${filter.name.lowercase()}")
+                )
+            }
+        }
+
         // Active Filter & Count Bar
         Row(
             modifier = Modifier
@@ -579,38 +596,6 @@ fun AppsScreen(
                     }
                 }
 
-                if (selectedFilter != AppFilter.ALL) {
-                    val filterName = when (selectedFilter) {
-                        AppFilter.USER -> "User"
-                        AppFilter.SYSTEM -> "System"
-                        AppFilter.BLOCKED -> "Blocked"
-                        AppFilter.RESTRICTED -> "Restricted"
-                        AppFilter.ALL -> "All"
-                    }
-                    Surface(
-                        onClick = { viewModel.selectedFilter.value = AppFilter.ALL },
-                        shape = M3ShapesTokens.CornerSmall,
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.tiny)
-                        ) {
-                            Text(
-                                text = "Filter: $filterName",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.ui_clear_filter),
-                                modifier = Modifier.size(12.dp),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
             }
         }
 
@@ -628,10 +613,10 @@ fun AppsScreen(
                     description = stringResource(R.string.no_apps_description),
                     icon = Icons.Default.Search, modifier = Modifier.fillMaxSize(),
                     action = {
-                        if (searchQuery.isNotBlank() || selectedFilter != AppFilter.ALL) {
+                        if (searchQuery.isNotBlank() || selectedFilter != AppFilter.USER) {
                             FilledTonalButton(onClick = {
                                 viewModel.searchQuery.value = ""
-                                viewModel.selectedFilter.value = AppFilter.ALL
+                                viewModel.selectedFilter.value = AppFilter.USER
                             }) { Text(stringResource(R.string.clear_filters)) }
                         }
                     }
@@ -650,9 +635,6 @@ fun AppsScreen(
                         AppItemCard(
                             app = appItem,
                             onToggleBlock = remember(appItem.rule) { { viewModel.toggleAppBlock(appItem.rule) } },
-                            onToggleWifi = remember(appItem.rule) { { viewModel.toggleAppWifi(appItem.rule) } },
-                            onToggleMobile = remember(appItem.rule) { { viewModel.toggleAppMobile(appItem.rule) } },
-                            onToggleBackground = remember(appItem.rule) { { viewModel.toggleAppBackground(appItem.rule) } },
                             onClick = remember(appItem) { { selectedAppForDetail = appItem } }
                         )
                     }
@@ -702,11 +684,16 @@ private fun AppActionToggle(
     allowedContainerColor: Color,
     allowedContentColor: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    label: String? = null
 ) {
     val haptic = LocalHapticFeedback.current
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
     Box(
-        modifier = modifier.size(48.dp),
+        modifier = Modifier.size(48.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
@@ -732,25 +719,28 @@ private fun AppActionToggle(
             }
         }
     }
+    if (label != null) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+    }
+    }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AppItemCard(
     app: AppItem,
     onToggleBlock: () -> Unit,
-    onToggleWifi: () -> Unit,
-    onToggleMobile: () -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onToggleBackground: () -> Unit = {},
-    onToggleScreenOff: () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
     val rule = app.rule
     val isBlocked = rule.isBlocked
     val isWifiBlocked = rule.blockWifi
     val isMobileBlocked = rule.blockMobile
-    val isBgBlocked = rule.blockBackground || isBlocked
 
     val netGuardian = MaterialTheme.netGuardian
 
@@ -762,7 +752,12 @@ fun AppItemCard(
         (isWifiBlocked && isMobileBlocked) || rule.blockBackground || rule.blockScreenOff -> Triple("RESTRICTED", netGuardian.warningContainer, netGuardian.warning)
         else -> Triple("ALLOWED", netGuardian.allowedContainer, netGuardian.onAllowedContainer)
     }
+    val isRestricted = isWifiBlocked || isMobileBlocked || rule.blockBackground || rule.blockScreenOff
 
+    // Compact ~72dp row: icon, name/package/status, one trailing allow/block
+    // control. Per-network quick controls (Wi-Fi / mobile / background /
+    // trackers) live as labelled switches in the detail sheet, opened by
+    // tapping the row.
     Card(
         onClick = onClick,
         modifier = modifier
@@ -775,225 +770,116 @@ fun AppItemCard(
         border = BorderStroke(
             1.dp,
             if (isBlocked) netGuardian.blocked.copy(alpha = 0.45f)
-            else if (isWifiBlocked || isMobileBlocked || rule.blockBackground) netGuardian.warning.copy(alpha = 0.35f)
+            else if (isRestricted) netGuardian.warning.copy(alpha = 0.35f)
             else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
         )
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Top Row: App Icon, Names & Status Pill
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            // App Icon
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(opticalInnerShape(20.dp, 14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                contentAlignment = Alignment.Center
             ) {
-                // App Icon
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(opticalInnerShape(20.dp, 14.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow),
-                    contentAlignment = Alignment.Center
+                val icon = rememberAppIcon(app.packageName)
+                if (icon != null) {
+                    Image(
+                        bitmap = icon.asImageBitmap(),
+                        contentDescription = "${app.appName} Icon",
+                        modifier = Modifier.size(32.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Apps,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Name, then package + status pill on one line
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    val icon = rememberAppIcon(app.packageName)
-                    if (icon != null) {
-                        Image(
-                            bitmap = icon.asImageBitmap(),
-                            contentDescription = "${app.appName} Icon",
-                            modifier = Modifier.size(36.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.Apps,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
+                    Text(
+                        text = app.appName,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+
+                    if (app.isSystemApp) {
+                        Surface(
+                            shape = M3ShapesTokens.CornerExtraSmall,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Text(
+                                text = stringResource(R.string.ui_system),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                            )
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
-
-                // App Names and Badges
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = app.appName,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-
-                        if (app.isSystemApp) {
-                            Surface(
-                                shape = M3ShapesTokens.CornerExtraSmall,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.ui_system),
-                                    style = MaterialTheme.typography.labelSmall.copy( fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                                )
-                            }
-                        }
-                    }
-
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
+                    modifier = Modifier.padding(top = 2.dp)
+                ) {
                     Text(
                         text = app.packageName,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 1.dp)
+                        modifier = Modifier.weight(1f, fill = false)
                     )
-                }
 
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Status Pill
-                Surface(
-                    shape = M3ShapesTokens.CornerSmall,
-                    color = statusBgColor,
-                    border = BorderStroke(1.dp, statusContentColor.copy(alpha = 0.25f))
-                ) {
-                    Text(
-                        text = statusLabel,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold,),
-                        color = statusContentColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
+                    Surface(
+                        shape = M3ShapesTokens.CornerSmall,
+                        color = statusBgColor,
+                        border = BorderStroke(1.dp, statusContentColor.copy(alpha = 0.25f))
+                    ) {
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = statusContentColor,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
                 }
             }
 
-            // Default policies remain available in the controls and detail sheet; highlight exceptions here.
-            if (!rule.blockTrackers || isBgBlocked || rule.blockScreenOff || rule.blockDeviceIdle) {
-                androidx.compose.foundation.layout.FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.tiny)
-                ) {
-                    if (!rule.blockTrackers) MicroPolicyBadge(
-                        icon = Icons.Default.Security, label = stringResource(R.string.trackers_allowed), active = false)
-                    if (isBgBlocked) MicroPolicyBadge(
-                        icon = Icons.Default.SyncDisabled, label = stringResource(R.string.background_blocked), active = false)
-                    if (rule.blockScreenOff) MicroPolicyBadge(
-                        icon = Icons.Default.ScreenLockPortrait, label = stringResource(R.string.screen_off_blocked), active = false)
-                    if (rule.blockDeviceIdle) MicroPolicyBadge(
-                        icon = Icons.Default.HourglassEmpty, label = stringResource(R.string.idle_blocked), active = false)
-                }
-            }
+            Spacer(modifier = Modifier.width(AppSpacing.small))
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
-                thickness = 0.8.dp
-            )
-
-            // Bottom: Quick Action Controls Toolbar
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.ui_quick_controls),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Wi-Fi Toggle
-                    AppActionToggle(
-                        icon = Icons.Default.Wifi,
-                        contentDescription = if (isWifiBlocked) "Unblock Wi-Fi" else "Block Wi-Fi",
-                        isBlocked = isWifiBlocked,
-                        blockedContainerColor = netGuardian.blockedContainer,
-                        blockedContentColor = netGuardian.blocked,
-                        allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        allowedContentColor = MaterialTheme.colorScheme.primary,
-                        onClick = onToggleWifi
-                    )
-
-                    // Mobile Data Toggle
-                    AppActionToggle(
-                        icon = Icons.Default.SignalCellularAlt,
-                        contentDescription = if (isMobileBlocked) "Unblock Mobile Data" else "Block Mobile Data",
-                        isBlocked = isMobileBlocked,
-                        blockedContainerColor = netGuardian.blockedContainer,
-                        blockedContentColor = netGuardian.blocked,
-                        allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        allowedContentColor = MaterialTheme.colorScheme.primary,
-                        onClick = onToggleMobile
-                    )
-
-                    // Background Sync Toggle
-                    AppActionToggle(
-                        icon = if (rule.blockBackground) Icons.Default.SyncDisabled else Icons.Default.Sync,
-                        contentDescription = if (rule.blockBackground) "Unblock Background" else "Block Background",
-                        isBlocked = rule.blockBackground,
-                        blockedContainerColor = netGuardian.blockedContainer,
-                        blockedContentColor = netGuardian.blocked,
-                        allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        allowedContentColor = MaterialTheme.colorScheme.primary,
-                        onClick = onToggleBackground
-                    )
-
-                    // Master Shield / Block Toggle
-                    AppActionToggle(
-                        icon = if (isBlocked) Icons.Default.Block else Icons.Default.Security,
-                        contentDescription = if (isBlocked) "Unblock App" else "Block App",
-                        isBlocked = isBlocked,
-                        blockedContainerColor = netGuardian.blocked,
-                        blockedContentColor = netGuardian.onBlocked,
-                        allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        allowedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        onClick = onToggleBlock
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MicroPolicyBadge(
-    icon: ImageVector,
-    label: String,
-    active: Boolean,
-    activeContainer: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    activeContent: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    inactiveContainer: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f),
-    inactiveContent: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-) {
-    Surface(
-        shape = M3ShapesTokens.CornerExtraSmall,
-        color = if (active) activeContainer else inactiveContainer
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (active) activeContent else inactiveContent,
-                modifier = Modifier.size(11.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall.copy( fontWeight = FontWeight.Medium),
-                color = if (active) activeContent else inactiveContent
+            // The one trailing control: allow/block this app.
+            AppActionToggle(
+                icon = if (isBlocked) Icons.Default.Block else Icons.Default.Security,
+                contentDescription = if (isBlocked) "Unblock App" else "Block App",
+                isBlocked = isBlocked,
+                blockedContainerColor = netGuardian.blocked,
+                blockedContentColor = netGuardian.onBlocked,
+                allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                allowedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = onToggleBlock
             )
         }
     }
@@ -1419,12 +1305,16 @@ fun AppBackgroundItemCard(
             if (isBgBlocked) netGuardian.blocked.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
         )
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.small)
         ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+          ) {
             // App Icon
             val bgIcon = rememberAppIcon(app.packageName)
             if (bgIcon != null) {
@@ -1490,11 +1380,12 @@ fun AppBackgroundItemCard(
                 )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+          }
 
-            // 3 Action Toggles: Background Network, Screen-Off cutoff, Standby/Doze cutoff
+            // 3 labelled toggles: Background Network, Screen-Off cutoff, Standby/Doze cutoff
             Row(
-                horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AppActionToggle(
@@ -1505,7 +1396,8 @@ fun AppBackgroundItemCard(
                     blockedContentColor = netGuardian.blocked,
                     allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     allowedContentColor = MaterialTheme.colorScheme.primary,
-                    onClick = onToggleBackground
+                    onClick = onToggleBackground,
+                    label = "Background"
                 )
 
                 AppActionToggle(
@@ -1516,7 +1408,8 @@ fun AppBackgroundItemCard(
                     blockedContentColor = netGuardian.warning,
                     allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     allowedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    onClick = onToggleScreenOff
+                    onClick = onToggleScreenOff,
+                    label = "Screen off"
                 )
 
                 AppActionToggle(
@@ -1527,7 +1420,8 @@ fun AppBackgroundItemCard(
                     blockedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     allowedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     allowedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    onClick = onToggleDeviceIdle
+                    onClick = onToggleDeviceIdle,
+                    label = "Idle"
                 )
             }
         }

@@ -131,7 +131,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
 
     val searchQuery = MutableStateFlow("")
-    val selectedFilter = MutableStateFlow(AppFilter.ALL)
+    val selectedFilter = MutableStateFlow(AppFilter.USER)
 
     val filteredApps: StateFlow<List<AppItem>> = combine(
         installedApps,

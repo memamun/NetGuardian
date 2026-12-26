@@ -41,7 +41,7 @@
     <string name="dns_address_error">Enter four numbers from 0 to 255, separated by dots.</string>
     <string name="dns_address_hint">For example, 192.168.1.100. Save to apply this resolver.</string>
     <string name="save_dns">Save resolver</string>
-    <string name="ui_tap_any_app_to_customize_per_network" formatted="false">Tap any app to customize per-network rules (Wi-Fi, Mobile, Background, Trackers).</string>
+    <string name="ui_tap_any_app_to_customize_per_network" formatted="false">Tap an app for Wi-Fi, mobile &amp; background rules.</string>
     <string name="ui_dismiss" formatted="false">Dismiss</string>
     <string name="ui_options_and_filters" formatted="false">Options and Filters</string>
     <string name="ui_filter_apps" formatted="false">FILTER APPS</string>
