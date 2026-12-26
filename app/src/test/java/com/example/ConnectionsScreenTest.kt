@@ -1,5 +1,6 @@
 package com.example
 
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -59,6 +60,40 @@ class ConnectionsScreenTest {
 
         compose.onNodeWithTag("connection_log_card_42").performClick()
         assertTrue("Log card click should trigger onClick callback", clicked)
+    }
+
+    @Test
+    fun connectionLogItemCard_groupedPlaceholder_showsHostCountAndNoFakeAppName() {
+        val log = ConnectionLogEntity(
+            id = 7L,
+            packageName = "Restricted App",
+            appName = "Blocked Traffic",
+            destinationHost = "203.0.113.7",
+            port = 443,
+            protocol = "TCP",
+            isBlocked = true,
+            blockReason = "Firewall Rule Applied",
+            timestamp = 1700000012000L
+        )
+
+        compose.setContent {
+            NetGuardianTheme {
+                ConnectionLogItemCard(
+                    log = log,
+                    repeatCount = 12,
+                    firstTimestamp = 1700000000000L,
+                    lastTimestamp = 1700000012000L
+                )
+            }
+        }
+
+        compose.onNodeWithText("203.0.113.7").assertIsDisplayed()
+        compose.onNodeWithTag("connection_log_repeat_count").assertIsDisplayed()
+        compose.onNodeWithText("×12").assertIsDisplayed()
+        compose.onNodeWithText("BLOCKED").assertIsDisplayed()
+        // Engine placeholder identities must not be shown as an app name.
+        compose.onNodeWithText("Blocked Traffic").assertDoesNotExist()
+        compose.onNodeWithText("Restricted App").assertDoesNotExist()
     }
 
     @Test
