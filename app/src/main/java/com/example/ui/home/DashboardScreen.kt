@@ -4,14 +4,19 @@ import androidx.compose.ui.res.stringResource
 import com.example.R
 
 import android.content.Intent
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +42,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SignalCellularAlt
@@ -49,6 +56,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -82,6 +90,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,6 +100,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.QuickMode
 import com.example.firewall.NetworkType
 import com.example.ui.MainViewModel
+import com.example.ui.components.IconDisc
+import com.example.ui.components.InlineEmptyState
 import com.example.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -261,21 +274,43 @@ fun HeroStatusCard(
     val active = state == com.example.firewall.FirewallState.RUNNING || state == com.example.firewall.FirewallState.STARTING
     val paused = state == com.example.firewall.FirewallState.PAUSED
     val error = state == com.example.firewall.FirewallState.ERROR
+    val permissionNeeded = state == com.example.firewall.FirewallState.VPN_PERMISSION_REQUIRED
+    // Colour/opacity take effects springs (damping 1.0, no overshoot) per
+    // M3 motion guidance; only the emblem scale uses a spatial spring.
     val container by animateColorAsState(
         targetValue = when {
-            paused -> colors.warningContainer
+            paused || permissionNeeded -> colors.warningContainer
             error -> colors.blockedContainer
             active -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surfaceContainerLow
         },
         animationSpec = M3Motion.effectsMedium(), label = "protectionContainer"
     )
-    val foreground = when {
-        paused -> colors.onWarningContainer
-        error -> colors.onBlockedContainer
-        active -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    val foreground by animateColorAsState(
+        targetValue = when {
+            paused || permissionNeeded -> colors.onWarningContainer
+            error -> colors.onBlockedContainer
+            active -> MaterialTheme.colorScheme.onPrimaryContainer
+            else -> MaterialTheme.colorScheme.onSurface
+        },
+        animationSpec = M3Motion.effectsMedium(), label = "protectionForeground"
+    )
+    val buttonContainer by animateColorAsState(
+        targetValue = when {
+            active -> MaterialTheme.colorScheme.error
+            paused || permissionNeeded -> colors.warning
+            else -> MaterialTheme.colorScheme.primary
+        },
+        animationSpec = M3Motion.effectsMedium(), label = "protectionButtonContainer"
+    )
+    val buttonContent by animateColorAsState(
+        targetValue = when {
+            active -> MaterialTheme.colorScheme.onError
+            paused || permissionNeeded -> colors.onWarning
+            else -> MaterialTheme.colorScheme.onPrimary
+        },
+        animationSpec = M3Motion.effectsMedium(), label = "protectionButtonContent"
+    )
     val title = stringResource(when (state) {
         com.example.firewall.FirewallState.RUNNING -> R.string.protection_running
         com.example.firewall.FirewallState.STARTING -> R.string.protection_starting
@@ -287,13 +322,21 @@ fun HeroStatusCard(
     val description = when (state) {
         com.example.firewall.FirewallState.RUNNING -> stringResource(R.string.hero_running_detail, appCount)
         com.example.firewall.FirewallState.STARTING -> stringResource(R.string.hero_starting_detail)
-        com.example.firewall.FirewallState.PAUSED -> stringResource(R.string.hero_paused_detail)
-        com.example.firewall.FirewallState.ERROR -> stringResource(R.string.hero_error_detail)
+        com.example.firewall.FirewallState.PAUSED -> snapshot.pauseUntilTimestamp?.let { until ->
+            stringResource(
+                R.string.hero_paused_until_detail,
+                SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(until))
+            )
+        } ?: stringResource(R.string.hero_paused_detail)
+        // Surface the real failure when the engine reported one; the generic
+        // line is only a fallback, never a substitute for the actual cause.
+        com.example.firewall.FirewallState.ERROR -> snapshot.lastErrorMessage?.takeIf { it.isNotBlank() }
+            ?: stringResource(R.string.hero_error_detail)
         com.example.firewall.FirewallState.VPN_PERMISSION_REQUIRED -> stringResource(R.string.hero_permission_detail)
         com.example.firewall.FirewallState.STOPPED -> stringResource(R.string.hero_stopped_detail)
     }
     val emblemScale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (active) 1.08f else 1.0f,
+        targetValue = if (state == com.example.firewall.FirewallState.RUNNING) 1.08f else 1.0f,
         animationSpec = M3Motion.spatialDefault(),
         label = "heroEmblemScale"
     )
@@ -313,43 +356,65 @@ fun HeroStatusCard(
                     modifier = Modifier.size(56.dp).scale(emblemScale)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (paused || error) Icons.Default.Block else Icons.Default.Shield,
-                            contentDescription = null,
-                            tint = foreground,
-                            modifier = Modifier.size(28.dp)
-                        )
+                        // Icon swaps with the state (shield / pause / warning /
+                        // key / progress) instead of snapping; words beside it
+                        // carry the meaning, so the icon stays decorative.
+                        AnimatedContent(
+                            targetState = state,
+                            transitionSpec = {
+                                (fadeIn(M3Motion.effectsFast()) +
+                                    scaleIn(M3Motion.spatialFast(), initialScale = 0.8f))
+                                    .togetherWith(
+                                        fadeOut(M3Motion.effectsFast()) +
+                                            scaleOut(M3Motion.spatialFast(), targetScale = 0.8f)
+                                    )
+                            },
+                            label = "heroStateIcon"
+                        ) { iconState ->
+                            when (iconState) {
+                                com.example.firewall.FirewallState.STARTING ->
+                                    CircularProgressIndicator(
+                                        color = foreground,
+                                        strokeWidth = 3.dp,
+                                        modifier = Modifier.size(26.dp)
+                                    )
+                                else -> Icon(
+                                    imageVector = when (iconState) {
+                                        com.example.firewall.FirewallState.PAUSED -> Icons.Default.Pause
+                                        com.example.firewall.FirewallState.ERROR -> Icons.Default.Warning
+                                        com.example.firewall.FirewallState.VPN_PERMISSION_REQUIRED -> Icons.Default.VpnKey
+                                        else -> Icons.Default.Shield
+                                    },
+                                    contentDescription = null,
+                                    tint = foreground,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
                     }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.tiny)) {
+                Column(
+                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.tiny)
+                ) {
                     Text(title, style = MaterialTheme.emphasizedTypography.headlineSmall)
                     Text(description, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Button(
                 onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onToggle() },
-                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("firewall_toggle_button"),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("firewall_toggle_button"),
                 shape = M3ShapesTokens.CornerFull,
-                colors = if (active) {
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                } else if (paused) {
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.warning,
-                        contentColor = colors.onWarning
-                    )
-                } else {
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = buttonContainer,
+                    contentColor = buttonContent
+                )
             ) {
                 Text(
                     text = stringResource(when {
                         paused -> R.string.hero_resume
+                        permissionNeeded -> R.string.hero_allow_permission
+                        error -> R.string.hero_retry
                         active -> R.string.hero_stop
                         else -> R.string.hero_start
                     }),
@@ -477,19 +542,13 @@ fun StatCard(
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .background(iconTint.copy(alpha = 0.12f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(15.dp)
-                    )
-                }
+                IconDisc(
+                    icon = icon,
+                    containerColor = iconTint.copy(alpha = 0.12f),
+                    contentColor = iconTint,
+                    discSize = 28.dp,
+                    iconSize = 15.dp
+                )
             }
             Text(
                 text = value,
@@ -568,7 +627,8 @@ fun QuickControlsCard(
                                 text = label,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                     )
@@ -613,7 +673,7 @@ fun QuickControlsCard(
                     shape = M3ShapesTokens.CornerFull,
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = netGuardian.blockedContainer,
-                        contentColor = netGuardian.blocked
+                        contentColor = netGuardian.onBlockedContainer
                     )
                 ) {
                     Icon(
@@ -754,19 +814,12 @@ fun RecentActivityPreviewCard(
             )
         ) {
             if (logs.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_no_connection_events_logged_yet_nstart_firewall),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                }
+                InlineEmptyState(
+                    title = stringResource(R.string.ui_no_activity_yet),
+                    description = stringResource(R.string.ui_no_activity_yet_description),
+                    icon = Icons.Default.Security,
+                    modifier = Modifier.fillMaxWidth()
+                )
             } else {
                 Column {
                     logs.forEachIndexed { index, log ->
@@ -788,19 +841,11 @@ fun RecentActivityPreviewCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .background(MaterialTheme.colorScheme.surfaceContainerLow, opticalInnerShape(20.dp, 10.dp)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = if (log.isBlocked) Icons.Default.Block else Icons.Default.Security,
-                                        contentDescription = null,
-                                        tint = if (log.isBlocked) netGuardian.blocked else MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                IconDisc(
+                                    icon = if (log.isBlocked) Icons.Default.Block else Icons.Default.Security,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    contentColor = if (log.isBlocked) netGuardian.blocked else MaterialTheme.colorScheme.primary
+                                )
                                 Column {
                                     Text(
                                         text = log.appName,

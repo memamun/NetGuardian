@@ -368,8 +368,10 @@ class MainActivity : ComponentActivity() {
                                                 label = {
                                                     Text(
                                                         stringResource(if (screen == Screen.Logs) R.string.nav_logs_short else screen.titleRes),
-                                                        fontSize = 12.sp,
-                                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                        maxLines = 1,
+                                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                     )
                                                 },
                                                 colors = NavigationBarItemDefaults.colors(
@@ -440,8 +442,10 @@ class MainActivity : ComponentActivity() {
                                         label = {
                                             Text(
                                                 stringResource(if (screen == Screen.Logs) R.string.nav_logs_short else screen.titleRes),
-                                                fontSize = 12.sp,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                         },
                                         colors = NavigationRailItemDefaults.colors(

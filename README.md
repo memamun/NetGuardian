@@ -36,12 +36,31 @@ and no third-party tracker in the app.
 
 ## Screenshots
 
-UI component screenshots from the project's screenshot test suite (not device
-captures):
+### Device screenshots
 
-| Firewall status | Blocked app controls |
+Real captures from a physical device, protection on. These are being
+re-captured for the current UI — placeholders below are replaced one by one
+as each shot is taken. Capture checklist and honesty rules:
+[`docs/screenshots/`](docs/screenshots/README.md).
+
+| Shot | Status |
+| :--- | :--- |
+| Dashboard — protection on, light mode | ⏳ To capture |
+| Dashboard — protection on, dark mode | ⏳ To capture |
+| Apps — a real app blocked, light mode | ⏳ To capture |
+| App detail — blocked app's rule controls | ⏳ To capture |
+| Connections log — real blocked entries | ⏳ To capture |
+| Privacy — DNS filtering active | ⏳ To capture |
+
+### UI components (test renders, not device captures)
+
+Component screenshots from the project's screenshot test suite, shown with
+test data. These are renders of individual UI components, **not** photos or
+captures of the app running on a device:
+
+| Firewall status card (dark) | Blocked app controls |
 | :---: | :---: |
-| ![Firewall active status card](app/src/test/screenshots/hero_status_dark.png) | ![Blocked app quick controls](app/src/test/screenshots/app_item_blocked.png) |
+| ![Firewall active status card, component test render](app/src/test/screenshots/hero_status_dark.png) | ![Blocked app quick controls, component test render](app/src/test/screenshots/app_item_blocked.png) |
 
 ## Known limitations (honest list)
 

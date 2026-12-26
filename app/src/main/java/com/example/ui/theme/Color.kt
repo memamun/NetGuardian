@@ -66,7 +66,9 @@ val DarkTextMuted = Color(0xFF93A5A3)
 
 // Semantic Security & Protection Status Tokens
 // 1. Safe / Active / Allowed
-val LightSafeGreen = Color(0xFF0E8A54)
+// Darkened from 0xFF0E8A54 (4.39:1 on white) so small success text and
+// white-on-success buttons clear WCAG AA 4.5:1 (now 5.39:1 on white).
+val LightSafeGreen = Color(0xFF0B7A4B)
 val LightSuccessContainer = Color(0xFFD1FAE5)
 val LightOnSuccessContainer = Color(0xFF065F46)
 
@@ -92,7 +94,9 @@ val DarkAllowedContainer = Color(0xFF0B3D44)
 val DarkOnAllowedContainer = Color(0xFFD2F4F6)
 
 // 4. Warning / Attention Needed
-val StatusWarningAmber = Color(0xFFD97706)
+// Darkened from 0xFFD97706 (3.19:1 on white, 2.86:1 on its container) so
+// warning text/buttons clear WCAG AA 4.5:1 (now 5.02:1 on white).
+val StatusWarningAmber = Color(0xFFB45309)
 val LightWarningContainer = Color(0xFFFEF3C7)
 val LightOnWarningContainer = Color(0xFF78350F)
 

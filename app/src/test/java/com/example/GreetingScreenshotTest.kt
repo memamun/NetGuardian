@@ -118,8 +118,6 @@ class GreetingScreenshotTest {
                     com.example.ui.apps.AppItemCard(
                         app = item,
                         onToggleBlock = {},
-                        onToggleWifi = {},
-                        onToggleMobile = {},
                         onClick = {}
                     )
                 }
@@ -153,8 +151,6 @@ class GreetingScreenshotTest {
                     com.example.ui.apps.AppItemCard(
                         app = item,
                         onToggleBlock = {},
-                        onToggleWifi = {},
-                        onToggleMobile = {},
                         onClick = {}
                     )
                 }
@@ -191,8 +187,6 @@ class GreetingScreenshotTest {
                     com.example.ui.apps.AppItemCard(
                         app = item,
                         onToggleBlock = {},
-                        onToggleWifi = {},
-                        onToggleMobile = {},
                         onClick = {}
                     )
                 }

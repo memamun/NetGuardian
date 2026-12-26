@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.util.Log
+import androidx.annotation.RequiresApi
 import java.net.Inet4Address
 import com.example.data.PreferencesRepository
 import com.example.data.QuickMode
@@ -34,6 +35,7 @@ import kotlinx.coroutines.launch
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import com.example.dns.DnsResolver
 
@@ -51,6 +53,11 @@ class FirewallVpnService : VpnService() {
     private lateinit var notificationManager: FirewallNotificationManager
     private lateinit var database: AppDatabase
     private lateinit var connectionLogger: ConnectionLogger
+    private lateinit var connectionOwnerResolver: ConnectionOwnerResolver
+
+    // Packages currently routed into the tunnel; the only possible sources
+    // of dropped packets. Used to attribute log rows to a real app.
+    @Volatile private var routedPackageNames: Set<String> = emptySet()
     private lateinit var prefsRepo: PreferencesRepository
     private val ruleEngine = RuleEngine()
 
@@ -123,6 +130,7 @@ class FirewallVpnService : VpnService() {
         notificationManager = FirewallNotificationManager(applicationContext)
         database = AppDatabase.getDatabase(applicationContext)
         connectionLogger = ConnectionLogger(database.firewallDao())
+        connectionOwnerResolver = createConnectionOwnerResolver()
         prefsRepo = PreferencesRepository(applicationContext)
 
         // Initialize DNS engine
@@ -354,6 +362,7 @@ class FirewallVpnService : VpnService() {
             blockedPackages.remove(packageName)
 
             if (blockedPackages.isEmpty()) {
+                routedPackageNames = emptySet()
                 // No apps need blocking — tear down the VPN so all traffic
                 // passes through the real network unimpeded.
                 val oldIface = vpnInterface
@@ -416,18 +425,20 @@ class FirewallVpnService : VpnService() {
 
             // Route ONLY blocked apps through the sinkhole VPN.
             // Non-blocked apps bypass the VPN entirely and have normal connectivity.
-            var routedPackages = 0
+            val routedPackageList = mutableListOf<String>()
             for (pkg in blockedPackages) {
                 try {
                     builder.addAllowedApplication(pkg)
-                    routedPackages++
+                    routedPackageList.add(pkg)
                 } catch (e: PackageManager.NameNotFoundException) {
                     // Package was uninstalled
                 }
             }
+            val routedPackages = routedPackageList.size
 
             // An empty allow-list routes EVERY application into the sinkhole.
             if (routedPackages == 0) {
+                routedPackageNames = emptySet()
                 synchronized(tunnelLock) {
                     vpnInterface?.close()
                     vpnInterface = null
@@ -451,6 +462,10 @@ class FirewallVpnService : VpnService() {
                 return@withLock
             }
 
+
+            // Publish the routed set before the packet processor (re)starts
+            // so dropped packets can be attributed to their owning app.
+            routedPackageNames = routedPackageList.toSet()
 
             // Update underlying networks so protected sockets can route directly over physical Wi-Fi/Cellular
             updateUnderlyingNetworks()
@@ -509,7 +524,8 @@ class FirewallVpnService : VpnService() {
                     val version = (buffer[0].toInt() shr 4) and 0x0F
                     if (version == 4 && length >= 20) {
                         val protocol = buffer[9].toInt() and 0xFF
-                        val destIp = InetAddress.getByAddress(buffer.copyOfRange(16, 20)).hostAddress ?: "Unknown"
+                        val destAddress = InetAddress.getByAddress(buffer.copyOfRange(16, 20))
+                        val destIp = destAddress.hostAddress ?: "Unknown"
 
                         if (protocol == 17) {
                             // UDP packet (Protocol 17) - often DNS (port 53)
@@ -530,9 +546,18 @@ class FirewallVpnService : VpnService() {
                                             } catch (_: Exception) {}
                                         }
 
+                                        val dnsAttribution = resolveAttribution(
+                                            protocol = ConnectionOwnerResolver.PROTOCOL_UDP,
+                                            packet = buffer,
+                                            packetLength = length,
+                                            ipHeaderLen = ipHeaderLen,
+                                            destAddress = destAddress,
+                                            destPort = destPort,
+                                            fallback = AppAttribution("Blocked App DNS", "Firewall Sinkhole")
+                                        )
                                         connectionLogger.logConnection(
-                                            packageName = "Blocked App DNS",
-                                            appName = "Firewall Sinkhole",
+                                            packageName = dnsAttribution.packageName,
+                                            appName = dnsAttribution.appName,
                                             destinationHost = queryDomain,
                                             port = 53,
                                             protocol = "DNS",
@@ -547,13 +572,22 @@ class FirewallVpnService : VpnService() {
                         } else if (protocol == 6) {
                             // TCP packet (Protocol 6) — drop all traffic from blocked apps
                             val ipHeaderLen = (buffer[0].toInt() and 0x0F) * 4
-                            val destPort = if (length >= ipHeaderLen + 4) {
+                            val destPort = if (ipHeaderLen >= 20 && length >= ipHeaderLen + 4) {
                                 ByteBuffer.wrap(buffer, ipHeaderLen + 2, 2).short.toInt() and 0xFFFF
                             } else 80
 
+                            val tcpAttribution = resolveAttribution(
+                                protocol = ConnectionOwnerResolver.PROTOCOL_TCP,
+                                packet = buffer,
+                                packetLength = length,
+                                ipHeaderLen = ipHeaderLen,
+                                destAddress = destAddress,
+                                destPort = destPort,
+                                fallback = AppAttribution("Restricted App", "Blocked Traffic")
+                            )
                             connectionLogger.logConnection(
-                                packageName = "Restricted App",
-                                appName = "Blocked Traffic",
+                                packageName = tcpAttribution.packageName,
+                                appName = tcpAttribution.appName,
                                 destinationHost = destIp,
                                 port = destPort,
                                 protocol = "TCP",
@@ -575,6 +609,72 @@ class FirewallVpnService : VpnService() {
             start()
         }
     }
+
+    /**
+     * Best-effort attribution of a dropped packet to its owning app.
+     * Returns [fallback] (the previous generic label) whenever the owner
+     * cannot be determined unambiguously; never throws into the packet
+     * thread and never affects the drop decision itself.
+     */
+    private fun resolveAttribution(
+        protocol: Int,
+        packet: ByteArray,
+        packetLength: Int,
+        ipHeaderLen: Int,
+        destAddress: InetAddress,
+        destPort: Int,
+        fallback: AppAttribution
+    ): AppAttribution {
+        // Need a valid IPv4 header plus the transport source port.
+        if (ipHeaderLen < 20 || packetLength < ipHeaderLen + 2) return fallback
+        return try {
+            val sourceAddress = InetAddress.getByAddress(packet.copyOfRange(12, 16))
+            val sourcePort = ByteBuffer.wrap(packet, ipHeaderLen, 2).short.toInt() and 0xFFFF
+            connectionOwnerResolver.resolve(
+                protocol = protocol,
+                local = InetSocketAddress(sourceAddress, sourcePort),
+                remote = InetSocketAddress(destAddress, destPort),
+                routedPackages = routedPackageNames,
+                fallback = fallback
+            )
+        } catch (_: Exception) {
+            fallback
+        }
+    }
+
+    private fun createConnectionOwnerResolver(): ConnectionOwnerResolver {
+        val connectivityManager =
+            getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val pm = packageManager
+        return ConnectionOwnerResolver(
+            uidLookup = { protocol, local, remote ->
+                // getConnectionOwnerUid exists on API 29+ only; minSdk is 24.
+                // Below that, report INVALID_UID and let the resolver use
+                // its single-routed-app rule or the generic fallback label.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && connectivityManager != null) {
+                    lookupConnectionOwnerUid(connectivityManager, protocol, local, remote)
+                } else {
+                    ConnectionOwnerResolver.INVALID_UID
+                }
+            },
+            packagesForUid = { uid -> pm.getPackagesForUid(uid)?.toList() },
+            appLabel = { packageName ->
+                try {
+                    pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+                } catch (_: PackageManager.NameNotFoundException) {
+                    null
+                }
+            }
+        )
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun lookupConnectionOwnerUid(
+        connectivityManager: ConnectivityManager,
+        protocol: Int,
+        local: InetSocketAddress,
+        remote: InetSocketAddress
+    ): Int = connectivityManager.getConnectionOwnerUid(protocol, local, remote)
 
     private fun throttledNotificationUpdate() {
         val now = System.currentTimeMillis()
@@ -670,6 +770,7 @@ class FirewallVpnService : VpnService() {
     }
 
     private fun stopVpn(errorMessage: String? = null) {
+        routedPackageNames = emptySet()
         userExplicitStop = true
         synchronized(tunnelLock) { isRunning = false }
         isPaused = false

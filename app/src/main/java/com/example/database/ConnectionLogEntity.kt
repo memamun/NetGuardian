@@ -25,9 +25,3 @@ data class ConnectionLogEntity(
     val timestamp: Long = System.currentTimeMillis(),
     val bytesTransferred: Long = 0
 )
-
-data class AppBlockedStat(
-    val packageName: String,
-    val appName: String,
-    val blockedCount: Int
-)
